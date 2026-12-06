@@ -136,6 +136,8 @@
   font-weight: 600;
   letter-spacing: 0.02em;
   text-decoration: none;
+  font-family: inherit;
+  cursor: pointer;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }

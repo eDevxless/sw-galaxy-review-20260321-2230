@@ -7,7 +7,7 @@ function blobPrefix(key) {
 }
 
 function blobPath(key) {
-  return `${blobPrefix(key)}${Date.now()}.json`;
+  return `${STORE_PREFIX}${encodeURIComponent(String(key))}.json`;
 }
 
 async function latestBlob(key) {
@@ -17,10 +17,18 @@ async function latestBlob(key) {
 }
 
 async function getJson(key) {
-  const blob = await latestBlob(key);
-  if (!blob) return null;
-
-  const result = await get(blob.pathname, { access: "private", useCache: false });
+  let result = null;
+  try {
+    result = await get(blobPath(key), { access: "private", useCache: false });
+  } catch (_error) {
+    // A stable document does not exist until the first save after migration.
+  }
+  if (!result || !result.stream) {
+    // Read data written by older deployments once, then future saves migrate it.
+    const blob = await latestBlob(key);
+    if (!blob) return null;
+    result = await get(blob.pathname, { access: "private", useCache: false });
+  }
   if (!result || !result.stream) return null;
   const chunks = [];
   for await (const chunk of result.stream) chunks.push(Buffer.from(chunk));
@@ -32,6 +40,8 @@ async function setJson(key, value) {
     access: "private",
     contentType: "application/json; charset=utf-8",
     addRandomSuffix: false,
+    allowOverwrite: true,
+    cacheControlMaxAge: 60,
   });
 }
 

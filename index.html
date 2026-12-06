@@ -122,7 +122,7 @@
       };
     })();
   </script>
-  <a class="admin-access-link" href="/?admin=1">Admin-Zugang</a>
+  <button type="button" class="admin-access-link" id="adminAccessButton">Admin-Zugang</button>
   <main class="app-shell">
     <svg class="icon-sprite" aria-hidden="true" focusable="false">
       <symbol id="icon-route" viewBox="0 0 24 24">
@@ -647,7 +647,6 @@
               Fraktionen, Hyperraumrouten und Planeten mit Profil koennen hier direkt ein- oder ausgeblendet werden.
             </div>
             <div class="viewer-tools-actions">
-              <button type="button" id="sectorArmyFleetButton" class="accent-button">Sektorarmee bearbeiten</button>
               <button type="button" id="factionTerritoryEditorButton" class="accent-button hidden" aria-haspopup="dialog">
                 Fraktionsgebiete bearbeiten
               </button>
@@ -668,8 +667,6 @@
               <button type="button" class="filter-chip" data-filter-key="routes" aria-pressed="true">Routen</button>
               <button type="button" class="filter-chip" data-filter-key="profiledOnly" aria-pressed="false">Nur mit
                 Profil</button>
-              <button type="button" class="filter-chip military" data-filter-key="sectorArmies"
-                aria-pressed="false">Sektorarmeen</button>
             </div>
 
             <div class="legend-grid" aria-label="Kartenlegende">
@@ -713,16 +710,7 @@
                 </div>
               </article>
 
-              <article class="legend-item">
-                <span class="legend-swatch sector-army" aria-hidden="true"></span>
-                <div class="legend-copy">
-                  <strong>Sektorarmee</strong>
-                  <span>Sektorarmeegebiete mit Reserve- und Detailansicht.</span>
-                </div>
-              </article>
             </div>
-
-            <div id="sectorArmyEditorMount" class="sector-army-editor-mount hidden"></div>
 
             <div class="viewer-tools-note">
               Tipp: Die Suche oben respektiert die aktiven Filter und zeigt Planeten, Fraktionen und Routen.
@@ -917,10 +905,8 @@
   <script defer src="three-loader.js"></script>
   <script defer src="config.js"></script>
   <script defer src="planets.js"></script>
-  <script defer src="data/sector-armies.js?v=5-faction-editor"></script>
-  <script defer src="data/sector-army-territories.js?v=5-faction-editor"></script>
-  <script defer src="admin.js?v=readonly-map-access-3"></script>
-  <script defer src="script.js?v=sector-army-factions-11"></script>
+  <script defer src="admin.js?v=admin-button-2"></script>
+  <script defer src="script.js?v=territory-layout-12"></script>
   <script defer src="faction-territory-editor.js?v=3"></script>
   <script defer src="planet-map-system.js?v=readonly-map-access-3"></script>
 </body>

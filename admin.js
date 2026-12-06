@@ -49,13 +49,12 @@
 
   function initialToken() {
     const token = sessionStorage.getItem(TOKEN_STORAGE_KEY) || "";
-    if (urlHasAdminFlag() && tokenLooksCurrent(token)) return token;
+    if (tokenLooksCurrent(token)) return token;
     if (token) sessionStorage.removeItem(TOKEN_STORAGE_KEY);
     return "";
   }
 
   function isAdmin() {
-    if (!urlHasAdminFlag()) return false;
     if (tokenLooksCurrent(state.token)) return true;
     if (state.token) saveToken("");
     return false;
@@ -80,13 +79,14 @@
   }
 
   function maybeShowLoginModal() {
-    if (isAdmin()) {
-      renderStatusPill();
-      return;
-    }
+    // A normal map visit must always remain public. Old admin URLs are
+    // tolerated, but never open a password dialog on their own.
     if (urlHasAdminFlag()) {
-      openLoginModal();
+      const params = new URLSearchParams(window.location.search);
+      params.delete(ADMIN_QUERY_FLAG);
+      history.replaceState(null, "", `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}${window.location.hash}`);
     }
+    renderStatusPill();
   }
 
   function openLoginModal() {
@@ -162,37 +162,20 @@
   }
 
   function renderStatusPill() {
-    if (!state.statusPillEl) {
-      state.statusPillEl = document.createElement("div");
-      state.statusPillEl.className = "admin-status-pill";
-      document.body.appendChild(state.statusPillEl);
-    }
-    if (!isAdmin() && !urlHasAdminFlag()) {
-      state.statusPillEl.remove();
-      state.statusPillEl = null;
-      return;
-    }
-    state.statusPillEl.classList.toggle("is-active", isAdmin());
-    if (isAdmin()) {
-      state.statusPillEl.innerHTML = `
-        Admin
-        <button type="button" data-action="logout" title="Abmelden">Abmelden</button>
-      `;
-      state.statusPillEl
-        .querySelector('[data-action="logout"]')
-        ?.addEventListener("click", () => {
-          saveToken("");
-          if (state.panelEl) state.panelEl.remove();
-          state.panelEl = null;
-        });
-    } else {
-      state.statusPillEl.innerHTML = `
-        <button type="button" data-action="open-login">Admin-Login</button>
-      `;
-      state.statusPillEl
-        .querySelector('[data-action="open-login"]')
-        ?.addEventListener("click", openLoginModal);
-    }
+    const accessButton = document.getElementById("adminAccessButton");
+    if (!accessButton) return;
+    const admin = isAdmin();
+    accessButton.classList.toggle("is-active", admin);
+    accessButton.textContent = admin ? "Admin · Abmelden" : "Admin-Zugang";
+    accessButton.onclick = () => {
+      if (!isAdmin()) {
+        openLoginModal();
+        return;
+      }
+      saveToken("");
+      if (state.panelEl) state.panelEl.remove();
+      state.panelEl = null;
+    };
   }
 
   // ===== Edit-Panel im Planeten-Detail =====

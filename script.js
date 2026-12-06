@@ -1840,7 +1840,9 @@ function sectorArmyItem(army, territory) {
 }
 
 function sectorArmyItems() {
-  if (MAP_BASE_ONLY) return [];
+  // Clone-Wars sector armies were retired from this 5 ABY map. Keep legacy
+  // helpers inert so old local storage or URLs can never re-enable them.
+  return [];
   const territoryById = new Map(sectorArmyTerritories().map((entry) => [Number(entry.id), entry]));
   const counters = {};
   return rawSectorArmies()
@@ -1884,9 +1886,7 @@ function strategicFleetAssetItemByKey(key) {
 }
 
 function sectorArmyLayerEnabled() {
-  if (MAP_BASE_ONLY) return false;
-  if (state.mapMode === "underworld") return false;
-  return Boolean(state.filters.sectorArmies || state.sectorArmyEditor.enabled);
+  return false;
 }
 
 function visibleSectorArmyItems() {
@@ -6606,6 +6606,35 @@ function buildFactionBannerSvg(fragment) {
   return "";
 }
 
+function factionLabelPlacement(fragment, labelWidth, hasBanner) {
+  const regionPoints = Array.isArray(fragment?.region?.points)
+    ? fragment.region.points.map((point) => point?.anchor || point).filter(Boolean)
+    : [];
+  const center = { x: fragment.cx, y: fragment.cy };
+  if (regionPoints.length < 3 || !state.imageWidth || !state.imageHeight) return center;
+
+  // Give the title its own patch of territory instead of stacking it over the
+  // crest at the geometric center. Prefer space below the crest, then choose
+  // the quietest valid position still inside the authored territory.
+  const spacing = hasBanner ? Math.max(fragment.bannerSize * 0.8, 105) : Math.max(labelWidth * 0.18, 70);
+  const candidates = [
+    { x: center.x, y: center.y + spacing },
+    { x: center.x, y: center.y - spacing },
+    { x: center.x + spacing * 0.7, y: center.y + spacing * 0.48 },
+    { x: center.x - spacing * 0.7, y: center.y + spacing * 0.48 },
+    center,
+  ].filter((candidate) => pointInPolygon({ x: candidate.x / state.imageWidth, y: candidate.y / state.imageHeight }, regionPoints));
+  if (!candidates.length) return center;
+
+  const planets = allRenderableMapItems().filter((item) => Number.isFinite(item?.x) && Number.isFinite(item?.y));
+  const minimumDistance = Math.max(labelWidth * 0.5, spacing * 0.7);
+  const scored = candidates.map((candidate, index) => {
+    const nearest = planets.reduce((distance, planet) => Math.min(distance, Math.hypot(planet.x - candidate.x, planet.y - candidate.y)), Number.POSITIVE_INFINITY);
+    return { ...candidate, index, nearest };
+  });
+  return scored.find((candidate) => candidate.nearest >= minimumDistance) || scored.sort((left, right) => right.nearest - left.nearest)[0];
+}
+
 function buildFactionFragmentSvgMarkup(fragments, metrics) {
   if (!Array.isArray(fragments) || !fragments.length) return "";
   const screenScale = Math.max(0.001, metrics?.screenScale || 1);
@@ -6619,7 +6648,9 @@ function buildFactionFragmentSvgMarkup(fragments, metrics) {
       const labelWidth = Math.max(80, fragment.ambientRx * 1.5);
       const estimatedLabelWidth = name.length * labelFontSize * 0.62;
       const hasBanner = Boolean(FACTION_LOGO_URLS[fragment.faction]) || ["republic", "separatist"].includes(fragment.faction);
-      const labelY = hasBanner ? fragment.bannerSize * 0.62 : 0;
+      const labelPlacement = factionLabelPlacement(fragment, estimatedLabelWidth, hasBanner);
+      const labelX = labelPlacement.x - fragment.cx;
+      const labelY = labelPlacement.y - fragment.cy;
       const showLabel = metrics.zoomFactor >= (state.isMobileView ? 2.3 : 1.55);
       const factionKey = `faction:${fragment.faction}`;
       const regionPath = svgPathFromVectorPath(fragment.region);
@@ -6639,7 +6670,7 @@ function buildFactionFragmentSvgMarkup(fragments, metrics) {
             ${buildFactionBannerSvg(fragment)}
             ${showLabel ? `<text
               class="faction-fragment-label"
-              x="0"
+              x="${labelX.toFixed(2)}"
               y="${labelY.toFixed(2)}"
               font-size="${labelFontSize.toFixed(2)}"
               fill="${labelColor}"
