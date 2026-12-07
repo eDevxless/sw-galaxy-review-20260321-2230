@@ -1,7 +1,9 @@
 const { put } = require("@vercel/blob");
 const { requireAdminAuth } = require("../_lib/auth.js");
 
-const MAX_BYTES = 5 * 1024 * 1024;
+// Keep the JSON request well below Vercel's serverless body limit and avoid
+// oversized graphics being stored in the territory document.
+const MAX_BYTES = 1_500_000;
 const MIME_EXT = new Map([
   ["image/png", "png"],
   ["image/webp", "webp"],

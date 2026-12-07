@@ -9189,6 +9189,8 @@ function renderStaticCanvasOverlay() {
           const bannerWidth = clamp(naturalWidth, 72, safeWidth);
           const bannerHeight = Math.min(bannerWidth / aspect, safeWidth);
           ctx.save();
+          drawCanvasBezierPath(ctx, fragment.region);
+          ctx.clip();
           ctx.translate(bannerCenter.x, bannerCenter.y);
           ctx.rotate((Number(customBanner.entry.rotation) || 0) * Math.PI / 180);
           ctx.globalCompositeOperation = "screen";

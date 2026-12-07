@@ -1969,6 +1969,30 @@
     });
   }
 
+  async function prepareBannerFile(file) {
+    const sourceUrl = await readFileAsDataUrl(file);
+    const dimensions = await readImageDimensions(sourceUrl);
+    const maxSide = 1600;
+    const scale = Math.min(1, maxSide / Math.max(dimensions.width, dimensions.height));
+    const width = Math.max(1, Math.round(dimensions.width * scale));
+    const height = Math.max(1, Math.round(dimensions.height * scale));
+    const image = await new Promise((resolve, reject) => {
+      const element = new Image();
+      element.onload = () => resolve(element);
+      element.onerror = () => reject(new Error("Bilddatei ist beschädigt oder nicht lesbar."));
+      element.src = sourceUrl;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d", { alpha: true });
+    context.drawImage(image, 0, 0, width, height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.84));
+    if (!blob || blob.size > 1_500_000) throw new Error("Das Logo ist nach der Optimierung noch zu groß. Bitte eine Datei unter 1,5 MB verwenden.");
+    const filename = `${file.name.replace(/\.[^.]+$/, "") || "fraktionslogo"}.webp`;
+    return new File([blob], filename, { type: "image/webp" });
+  }
+
   async function importImageFile(file) {
     if (!file) return;
     const input = $("[data-image-file]", state.shell);
@@ -1976,13 +2000,13 @@
     if (!isAdmin()) { showToast("Bilder können nur mit Admin-Zugang importiert werden.", true); return; }
     const supported = ["image/png", "image/webp", "image/jpeg"];
     if (!supported.includes(file.type)) { showToast("Bitte ein PNG-, WebP- oder JPEG-Bild wählen.", true); return; }
-    if (file.size > 5 * 1024 * 1024) { showToast("Das Bild darf höchstens 5 MB groß sein.", true); return; }
     try {
-      const dataUrl = await readFileAsDataUrl(file);
+      const preparedFile = await prepareBannerFile(file);
+      const dataUrl = await readFileAsDataUrl(preparedFile);
       let url = "";
       if (isLocal()) {
         const assetId = makeId("banner");
-        await saveLocalBanner(assetId, file);
+        await saveLocalBanner(assetId, preparedFile);
         url = `local-banner:${assetId}`;
       } else {
         const token = window.MapAdminUi?.getToken?.() || "";
@@ -1990,15 +2014,13 @@
           const response = await fetch("/api/factions/upload-banner", {
             method: "POST",
             headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-            body: JSON.stringify({ filename: file.name, dataUrl }),
+            body: JSON.stringify({ filename: preparedFile.name, dataUrl }),
           });
           const result = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
           url = result.url;
         } catch (uploadError) {
-          if (file.size > 2_500_000) throw uploadError;
-          url = dataUrl;
-          showToast("Vercel Blob ist nicht erreichbar; das Banner wird direkt in den Gebietsdaten gespeichert.", true);
+          throw new Error(`Logo-Upload fehlgeschlagen: ${uploadError?.message || uploadError}`);
         }
       }
       const dimensions = await readImageDimensions(url.startsWith("local-banner:") ? dataUrl : url);
@@ -2011,8 +2033,8 @@
       if (meta && state.pendingFactionBanner && url.startsWith("https://")) meta.bannerUrl = url;
       const image = {
         id: makeId("banner"),
-        name: file.name.replace(/\.[^.]+$/, "") || "Fraktionsbanner",
-        filename: file.name,
+        name: preparedFile.name.replace(/\.[^.]+$/, "") || "Fraktionsbanner",
+        filename: preparedFile.name,
         factionId: assignedFaction || "",
         layerId: state.activeGraphicsLayerId || "banners",
         url,
