@@ -6684,12 +6684,10 @@ function factionLabelPlacement(fragment, labelWidth, hasBanner, screenScale = 1)
   };
 
   if (small) {
-    // Small territories cannot carry a readable name. Place it beside the
-    // territory, preferring the lower edge, while retaining a short tether.
+    // Small territories cannot carry a readable name. Keep the title close to
+    // the territory, but separate it cleanly from nearby planet labels.
     const safeScreenScale = Math.max(0.001, Number(screenScale) || 1);
-    // Keep the offset readable on screen at every zoom level. A fixed image
-    // distance would become visually indistinguishable when zoomed out.
-    const distances = [92, 154, 228, 310].map((screenPixels) => screenPixels / safeScreenScale);
+    const distances = [46, 76, 112, 154].map((screenPixels) => screenPixels / safeScreenScale);
     const candidates = distances.flatMap((distance) => [
       { x: center.x, y: bounds.bottom + distance, external: true },
       { x: center.x, y: bounds.top - distance, external: true },
@@ -6703,20 +6701,9 @@ function factionLabelPlacement(fragment, labelWidth, hasBanner, screenScale = 1)
     return { ...scoreCandidates(candidates, Math.max(labelWidth * 0.72, 120 / safeScreenScale)), anchorX: center.x, anchorY: center.y, small: true };
   }
 
-  // Give the title its own patch of territory instead of stacking it over the
-  // crest at the geometric center. Prefer space below the crest, then choose
-  // the quietest valid position still inside the authored territory.
-  const spacing = hasBanner ? Math.max(fragment.bannerSize * 0.8, 105) : Math.max(labelWidth * 0.18, 70);
-  const candidates = [
-    { x: center.x, y: center.y + spacing },
-    { x: center.x, y: center.y - spacing },
-    { x: center.x + spacing * 0.7, y: center.y + spacing * 0.48 },
-    { x: center.x - spacing * 0.7, y: center.y + spacing * 0.48 },
-    center,
-  ].filter((candidate) => pointInPolygon({ x: candidate.x / state.imageWidth, y: candidate.y / state.imageHeight }, regionPoints));
-  if (!candidates.length) return { ...center, external: false, anchorX: center.x, anchorY: center.y, small: false };
-  const minimumDistance = Math.max(labelWidth * 0.5, spacing * 0.7);
-  return { ...scoreCandidates(candidates, minimumDistance), external: false, anchorX: center.x, anchorY: center.y, small: false };
+  // A normal-sized territory gets a stable, centered title. Planet labels are
+  // culled around that title separately, so the faction name does not wander.
+  return { ...center, external: false, anchorX: center.x, anchorY: center.y, small: false };
 }
 
 function factionLabelReservationBoxes(fragments, metrics) {
@@ -6771,7 +6758,6 @@ function buildFactionFragmentSvgMarkup(fragments, metrics) {
           <path d="${regionPath}" fill="none" stroke="${stroke}" stroke-opacity="0.62" stroke-width="${strokeWidth.toFixed(2)}" stroke-linejoin="round" stroke-linecap="round" />
           <g transform="translate(${fragment.cx.toFixed(2)} ${fragment.cy.toFixed(2)})">
             ${factionHasTerritoryBanner(fragment.faction) ? "" : buildFactionBannerSvg(fragment)}
-            ${showLabel && labelPlacement.external ? `<line class="faction-fragment-label-tether" x1="0" y1="0" x2="${labelX.toFixed(2)}" y2="${labelY.toFixed(2)}" />` : ""}
             ${showLabel ? `<text
               class="faction-fragment-label"
               x="${labelX.toFixed(2)}"
@@ -9184,17 +9170,6 @@ function renderStaticCanvasOverlay() {
         ? Math.max(8, labelFontSize * labelMaxWidth / measuredLabelWidth)
         : labelFontSize;
       if (metrics.zoomFactor >= (state.isMobileView ? 2.3 : 1.55)) {
-        if (labelPlacement.external) {
-          ctx.save();
-          ctx.setLineDash([5, 7]);
-          ctx.lineWidth = 1.5;
-          ctx.strokeStyle = "rgba(230, 240, 247, 0.52)";
-          ctx.beginPath();
-          ctx.moveTo(center.x, center.y);
-          ctx.lineTo(labelScreen.x, labelScreen.y);
-          ctx.stroke();
-          ctx.restore();
-        }
         drawCanvasText(ctx, name, labelScreen.x, labelScreen.y, {
           fontSize: fittedFontSize,
           align: "center",
@@ -9222,7 +9197,7 @@ function renderStaticCanvasOverlay() {
     // Keep the map itself readable: logos are a subtle territorial motif, not
     // a foreground card over routes or planet labels.
     ctx.globalCompositeOperation = "screen";
-    ctx.globalAlpha = clamp(Number(entry.opacity ?? 1), 0, 1) * 0.18;
+    ctx.globalAlpha = clamp(Number(entry.opacity ?? 1), 0, 1) * 0.12;
     ctx.drawImage(source.img, -width / 2, -height / 2, width, height);
     ctx.restore();
   });

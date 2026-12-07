@@ -764,7 +764,9 @@
     state.regionSvg.replaceChildren(...regionMarkup.filter(Boolean));
 
     const imageMarkup = [];
-    if (bannerLayer?.visible) {
+    // The public map has a lightweight canvas banner layer. Keep this SVG
+    // layer for active editing only, otherwise each logo is rendered twice.
+    if (state.active && bannerLayer?.visible) {
       state.data.images.slice().sort((a, b) => numberOr(a.zIndex) - numberOr(b.zIndex)).forEach((entry) => {
         const imageLayer = layer(entry.layerId || "banners");
         if (!entry.visible || !imageLayer?.visible || (!activeFactionSet.has(entry.factionId) && entry.factionId) || !entry.url) return;
