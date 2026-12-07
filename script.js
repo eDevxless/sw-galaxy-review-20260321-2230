@@ -9219,7 +9219,8 @@ function renderStaticCanvasOverlay() {
     ctx.rotate((Number(entry.rotation) || 0) * Math.PI / 180);
     // Keep the map itself readable: logos are a subtle territorial motif, not
     // a foreground card over routes or planet labels.
-    ctx.globalAlpha = clamp(Number(entry.opacity ?? 1), 0, 1) * 0.46;
+    ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = clamp(Number(entry.opacity ?? 1), 0, 1) * 0.3;
     ctx.drawImage(source.img, -width / 2, -height / 2, width, height);
     ctx.restore();
   });

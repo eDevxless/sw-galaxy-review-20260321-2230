@@ -774,13 +774,16 @@
         image.setAttribute("width", String(entry.width * state.width));
         image.setAttribute("height", String(entry.height * state.height));
         image.setAttribute("preserveAspectRatio", "none");
-        image.setAttribute("opacity", String(entry.opacity * layerOpacity(imageLayer.id)));
+        image.setAttribute("opacity", String(entry.opacity * layerOpacity(imageLayer.id) * 0.42));
         image.setAttribute("transform", `rotate(${entry.rotation} ${entry.x * state.width} ${entry.y * state.height})`);
         image.setAttribute("href", resolvedImageUrl(entry.url));
         image.setAttribute("class", "faction-editor-object faction-banner-image");
+        image.style.mixBlendMode = "screen";
         image.dataset.imageId = entry.id;
         image.dataset.factionId = entry.factionId;
-        image.setAttribute("pointer-events", state.active ? "visiblePainted" : "none");
+        // Banners must not hijack a normal map drag. They can still be edited
+        // deliberately after selecting the image tool in the editor.
+        image.setAttribute("pointer-events", state.active && state.tool === "image" && !entry.locked ? "visiblePainted" : "none");
         imageMarkup.push(image);
       });
     }
@@ -2018,7 +2021,7 @@
         rotation: 0,
         opacity: 1,
         visible: true,
-        locked: false,
+        locked: true,
         zIndex: Math.max(0, ...state.data.images.map((entry) => entry.zIndex + 1)),
       };
       state.data.images.push(image);
