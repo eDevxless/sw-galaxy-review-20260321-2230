@@ -6606,7 +6606,7 @@ function buildFactionBannerSvg(fragment) {
   return "";
 }
 
-function factionLabelPlacement(fragment, labelWidth, hasBanner) {
+function factionLabelPlacement(fragment, labelWidth, hasBanner, screenScale = 1) {
   const regionPoints = Array.isArray(fragment?.region?.points)
     ? fragment.region.points.map((point) => point?.anchor || point).filter(Boolean)
     : [];
@@ -6638,8 +6638,10 @@ function factionLabelPlacement(fragment, labelWidth, hasBanner) {
   if (small) {
     // Small territories cannot carry a readable name. Place it beside the
     // territory, preferring the lower edge, while retaining a short tether.
-    const margin = Math.max(28, Math.min(72, labelWidth * 0.16));
-    const distances = [margin, margin + 70, margin + 150, margin + 250];
+    const safeScreenScale = Math.max(0.001, Number(screenScale) || 1);
+    // Keep the offset readable on screen at every zoom level. A fixed image
+    // distance would become visually indistinguishable when zoomed out.
+    const distances = [92, 154, 228, 310].map((screenPixels) => screenPixels / safeScreenScale);
     const candidates = distances.flatMap((distance) => [
       { x: center.x, y: bounds.bottom + distance, external: true },
       { x: center.x, y: bounds.top - distance, external: true },
@@ -6650,7 +6652,7 @@ function factionLabelPlacement(fragment, labelWidth, hasBanner) {
       x: clamp(candidate.x, labelWidth * 0.5 + 18, state.imageWidth - labelWidth * 0.5 - 18),
       y: clamp(candidate.y, 26, state.imageHeight - 26),
     }));
-    return { ...scoreCandidates(candidates, Math.max(labelWidth * 0.72, 120)), anchorX: center.x, anchorY: center.y, small: true };
+    return { ...scoreCandidates(candidates, Math.max(labelWidth * 0.72, 120 / safeScreenScale)), anchorX: center.x, anchorY: center.y, small: true };
   }
 
   // Give the title its own patch of territory instead of stacking it over the
@@ -6682,7 +6684,7 @@ function buildFactionFragmentSvgMarkup(fragments, metrics) {
       const labelWidth = Math.max(80, fragment.ambientRx * 1.5);
       const estimatedLabelWidth = name.length * labelFontSize * 0.62;
       const hasBanner = Boolean(FACTION_LOGO_URLS[fragment.faction]) || ["republic", "separatist"].includes(fragment.faction);
-      const labelPlacement = factionLabelPlacement(fragment, estimatedLabelWidth, hasBanner);
+      const labelPlacement = factionLabelPlacement(fragment, estimatedLabelWidth, hasBanner, metrics.screenScale);
       const labelX = labelPlacement.x - fragment.cx;
       const labelY = labelPlacement.y - fragment.cy;
       // Large territories keep their label inside the fill; only genuinely
@@ -9106,22 +9108,34 @@ function renderStaticCanvasOverlay() {
       });
       const name = String(meta?.name || FACTION_LABELS[fragment.faction] || fragment.faction);
       const hasBanner = Boolean(FACTION_LOGO_URLS[fragment.faction]) || ["republic", "separatist"].includes(fragment.faction);
-      const labelY = center.y + (hasBanner ? fragment.bannerSize * scale * 0.62 : 0);
       const labelFontSize = clamp(metrics.screenPlanetLabelSize * 1.15, 10, 18);
-      const labelMaxWidth = Math.max(60, fragment.ambientRx * scale * 1.5);
       ctx.save();
       ctx.font = `700 ${labelFontSize}px "Segoe UI", sans-serif`;
       const measuredLabelWidth = ctx.measureText(name).width;
       ctx.restore();
-      const fittedFontSize = measuredLabelWidth > labelMaxWidth
+      const labelPlacement = factionLabelPlacement(fragment, measuredLabelWidth / Math.max(scale, 0.001), hasBanner, scale);
+      const labelScreen = imagePxToScreen(labelPlacement.x, labelPlacement.y) || center;
+      const labelMaxWidth = labelPlacement.small ? measuredLabelWidth : Math.max(60, fragment.ambientRx * scale * 1.5);
+      const fittedFontSize = !labelPlacement.small && measuredLabelWidth > labelMaxWidth
         ? Math.max(8, labelFontSize * labelMaxWidth / measuredLabelWidth)
         : labelFontSize;
       if (metrics.zoomFactor >= (state.isMobileView ? 2.3 : 1.55)) {
-        drawCanvasText(ctx, name, center.x, labelY, {
+        if (labelPlacement.external) {
+          ctx.save();
+          ctx.setLineDash([5, 7]);
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = "rgba(230, 240, 247, 0.52)";
+          ctx.beginPath();
+          ctx.moveTo(center.x, center.y);
+          ctx.lineTo(labelScreen.x, labelScreen.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+        drawCanvasText(ctx, name, labelScreen.x, labelScreen.y, {
           fontSize: fittedFontSize,
           align: "center",
           baseline: "middle",
-          fill: meta?.color || factionFragmentVisual(fragment.faction).glowHex,
+          fill: "rgba(249, 252, 255, 0.98)",
           stroke: "rgba(4, 10, 17, 0.94)",
           strokeWidth: Math.max(2, fittedFontSize * 0.18),
           weight: 750,
