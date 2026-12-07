@@ -1123,6 +1123,7 @@ const state = {
   territoryFactionMeta: new Map(),
   territoryFactionMetaReady: false,
   territoryFactionRegions: [],
+  territoryFactionImages: [],
   factionTerritoryEditorActive: false,
   editorLayerVisibility: { planets: true, routes: true, rims: true, background: true },
   planetProfiles: new Map(),
@@ -6358,6 +6359,50 @@ function drawSeparatistBannerCanvas(ctx, size, color) {
 }
 
 const factionLogoImageCache = {};
+const territoryBannerImageCache = new Map();
+
+function getTerritoryBannerImage(url) {
+  const source = String(url || "").trim();
+  if (!source) return null;
+  if (territoryBannerImageCache.has(source)) return territoryBannerImageCache.get(source);
+  const entry = { img: new Image(), ready: false, failed: false };
+  territoryBannerImageCache.set(source, entry);
+  entry.img.decoding = "async";
+  entry.img.onload = () => {
+    entry.ready = true;
+    invalidateStaticOverlay();
+    if (state.viewer) renderAll();
+  };
+  entry.img.onerror = () => { entry.failed = true; };
+  entry.img.src = source;
+  return entry;
+}
+
+function resolveTerritoryBannerPosition(entry, fragments = ensureFactionFragments()) {
+  const faction = normalizeFaction(entry?.factionId);
+  const x = Number(entry?.x);
+  const y = Number(entry?.y);
+  const regions = state.territoryFactionRegions.filter((region) => normalizeFaction(region?.factionId || region?.faction) === faction);
+  const pointIsInside = regions.some((region) => pointInPolygon({ x, y }, (region.points || []).map((point) => point?.anchor || point)));
+  if (Number.isFinite(x) && Number.isFinite(y) && pointIsInside) return { x, y };
+  const fallback = fragments.filter((fragment) => fragment.faction === faction).sort((left, right) => right.count - left.count)[0];
+  return fallback ? { x: fallback.cx / state.imageWidth, y: fallback.cy / state.imageHeight } : null;
+}
+
+function visibleTerritoryBannerEntries(fragments, metrics) {
+  const threshold = state.isMobileView ? 4.6 : 3.3;
+  if (metrics.zoomFactor < threshold) return [];
+  return state.territoryFactionImages
+    .filter((entry) => entry?.visible !== false && entry?.url && factionFitsCurrentMode(normalizeFaction(entry.factionId)))
+    .map((entry) => ({ entry, position: resolveTerritoryBannerPosition(entry, fragments) }))
+    .filter((entry) => entry.position);
+}
+
+function factionHasTerritoryBanner(factionId) {
+  const faction = normalizeFaction(factionId);
+  return state.territoryFactionImages.some((entry) => entry?.visible !== false && entry?.url && normalizeFaction(entry.factionId) === faction);
+}
+
 function getFactionLogoImage(faction) {
   const url = FACTION_LOGO_URLS[faction];
   if (!url) return null;
@@ -6671,6 +6716,23 @@ function factionLabelPlacement(fragment, labelWidth, hasBanner, screenScale = 1)
   return { ...scoreCandidates(candidates, minimumDistance), external: false, anchorX: center.x, anchorY: center.y, small: false };
 }
 
+function factionLabelReservationBoxes(fragments, metrics) {
+  if (metrics.zoomFactor < (state.isMobileView ? 2.3 : 1.55)) return [];
+  const screenScale = Math.max(0.001, metrics.screenScale || 1);
+  const fontSize = clamp(metrics.screenPlanetLabelSize * 1.15, 10, 18);
+  return fragments.map((fragment) => {
+    const meta = state.territoryFactionMeta.get(fragment.faction);
+    const name = String(meta?.name || FACTION_LABELS[fragment.faction] || fragment.faction);
+    const estimatedLabelWidth = name.length * fontSize * 0.62 / screenScale;
+    const hasBanner = Boolean(FACTION_LOGO_URLS[fragment.faction]) || factionHasTerritoryBanner(fragment.faction) || ["republic", "separatist"].includes(fragment.faction);
+    const placement = factionLabelPlacement(fragment, estimatedLabelWidth, hasBanner, screenScale);
+    const screen = imagePxToScreen(placement.x, placement.y);
+    if (!screen) return null;
+    const width = Math.max(fontSize * 2.2, name.length * fontSize * 0.58 + 10);
+    return { left: screen.x - width / 2 - 8, top: screen.y - fontSize - 7, right: screen.x + width / 2 + 8, bottom: screen.y + fontSize + 7 };
+  }).filter(Boolean);
+}
+
 function buildFactionFragmentSvgMarkup(fragments, metrics) {
   if (!Array.isArray(fragments) || !fragments.length) return "";
   const screenScale = Math.max(0.001, metrics?.screenScale || 1);
@@ -6683,7 +6745,7 @@ function buildFactionFragmentSvgMarkup(fragments, metrics) {
       const labelColor = meta?.color || visual.glowHex;
       const labelWidth = Math.max(80, fragment.ambientRx * 1.5);
       const estimatedLabelWidth = name.length * labelFontSize * 0.62;
-      const hasBanner = Boolean(FACTION_LOGO_URLS[fragment.faction]) || ["republic", "separatist"].includes(fragment.faction);
+      const hasBanner = Boolean(FACTION_LOGO_URLS[fragment.faction]) || factionHasTerritoryBanner(fragment.faction) || ["republic", "separatist"].includes(fragment.faction);
       const labelPlacement = factionLabelPlacement(fragment, estimatedLabelWidth, hasBanner, metrics.screenScale);
       const labelX = labelPlacement.x - fragment.cx;
       const labelY = labelPlacement.y - fragment.cy;
@@ -8181,7 +8243,7 @@ function shouldShowAllPlanetLabels(metrics) {
   return currentZoom / maxZoom >= (state.isMobileView ? 0.96 : 0.92);
 }
 
-function visiblePlanetLabelItems(bounds, metrics = currentOverlayMetrics()) {
+function visiblePlanetLabelItems(bounds, metrics = currentOverlayMetrics(), reservedBoxes = []) {
   const showAllVisibleLabels = shouldShowAllPlanetLabels(metrics);
   const selectedKey = String(state.selectedDetailKey || "");
   const searchedKey = String(state.searchPulseKey || "");
@@ -8212,12 +8274,8 @@ function visiblePlanetLabelItems(bounds, metrics = currentOverlayMetrics()) {
       return a.item.name.localeCompare(b.item.name, "de");
     });
 
-  if (density.showAllVisible && entries.length <= density.maxLabels) {
-    return entries.sort((a, b) => a.labelScreenY - b.labelScreenY || a.labelScreenX - b.labelScreenX);
-  }
-
   const accepted = [];
-  const occupied = [];
+  const occupied = Array.isArray(reservedBoxes) ? reservedBoxes.slice() : [];
   for (const entry of entries) {
     if (accepted.length >= density.maxLabels) break;
     const labelBox = estimatePlanetLabelBox(entry, density.fontSize, density);
@@ -9051,6 +9109,7 @@ function renderStaticCanvasOverlay() {
   const bounds = viewportImageBounds(Math.max(96, state.imageWidth * 0.015));
   const labelBounds = viewportImageBounds(0);
   const factionFragments = visibleFactionFragments(ensureFactionFragments());
+  const reservedFactionLabelBoxes = factionLabelReservationBoxes(factionFragments, metrics);
   const overlayKey = `${state.staticOverlayVersion}|${mapFilterSignature()}|${metrics.signature}|${state.showRejected ? 1 : 0}|${state.currentGrid}|${overlayBoundsSignature(
     bounds
   )}|labels:${overlayBoundsSignature(labelBounds)}`;
@@ -9107,7 +9166,7 @@ function renderStaticCanvasOverlay() {
         bannerSize: fragment.bannerSize * scale,
       });
       const name = String(meta?.name || FACTION_LABELS[fragment.faction] || fragment.faction);
-      const hasBanner = Boolean(FACTION_LOGO_URLS[fragment.faction]) || ["republic", "separatist"].includes(fragment.faction);
+      const hasBanner = Boolean(FACTION_LOGO_URLS[fragment.faction]) || factionHasTerritoryBanner(fragment.faction) || ["republic", "separatist"].includes(fragment.faction);
       const labelFontSize = clamp(metrics.screenPlanetLabelSize * 1.15, 10, 18);
       ctx.save();
       ctx.font = `700 ${labelFontSize}px "Segoe UI", sans-serif`;
@@ -9142,6 +9201,23 @@ function renderStaticCanvasOverlay() {
         });
       }
     });
+
+  visibleTerritoryBannerEntries(factionFragments, metrics).forEach(({ entry, position }) => {
+    const source = getTerritoryBannerImage(entry.url);
+    if (!source?.ready || source.failed) return;
+    const center = imagePxToScreen(position.x * state.imageWidth, position.y * state.imageHeight);
+    if (!center) return;
+    const aspect = Math.max(0.1, (source.img.naturalWidth || 1) / Math.max(1, source.img.naturalHeight || 1));
+    const naturalWidth = Math.max(36, Number(entry.width || 0.06) * state.imageWidth * metrics.screenScale);
+    const width = clamp(naturalWidth, 42, state.isMobileView ? 126 : 170);
+    const height = clamp(width / aspect, 36, state.isMobileView ? 126 : 170);
+    ctx.save();
+    ctx.translate(center.x, center.y);
+    ctx.rotate((Number(entry.rotation) || 0) * Math.PI / 180);
+    ctx.globalAlpha = clamp(Number(entry.opacity ?? 1), 0, 1) * 0.88;
+    ctx.drawImage(source.img, -width / 2, -height / 2, width, height);
+    ctx.restore();
+  });
 
   state.gridGuides.forEach((guide) => {
     gridGuideSegments(guide).forEach((segment) => {
@@ -9268,7 +9344,7 @@ function renderStaticCanvasOverlay() {
       }
     });
 
-  const labelEntries = visiblePlanetLabelItems(labelBounds, metrics);
+  const labelEntries = visiblePlanetLabelItems(labelBounds, metrics, reservedFactionLabelBoxes);
   const density = planetLabelDensityConfig(metrics, labelEntries.length);
   labelEntries.forEach((entry) => {
     const factionStyle = planetFactionStyle(entry.item);
@@ -9457,7 +9533,7 @@ function renderStaticOverlay() {
     })
     .join("");
 
-  const labelEntries = visiblePlanetLabelItems(labelBounds, metrics);
+  const labelEntries = visiblePlanetLabelItems(labelBounds, metrics, factionLabelReservationBoxes(factionFragments, metrics));
   const labelDensity = planetLabelDensityConfig(metrics, labelEntries.length);
   const svgLabelFontSize = clamp(labelDensity.fontSize / metrics.screenScale, 6, 140);
   const planetLabelMarkup = labelEntries
@@ -13077,17 +13153,20 @@ window.MapAdminApi.registerTerritoryFactions = (factions) => {
     if (state.viewer) renderAll();
   }
 };
-window.MapAdminApi.setTerritoryFactionMap = (assignments, regions = []) => {
+window.MapAdminApi.setTerritoryFactionMap = (assignments, regions = [], images = []) => {
   const nextAssignments = assignments instanceof Map ? new Map(assignments) : new Map();
   const nextRegions = Array.isArray(regions) ? regions : [];
+  const nextImages = Array.isArray(images) ? images : [];
   const assignmentsChanged = !(
     nextAssignments.size === state.territoryFactionMap.size &&
     [...nextAssignments].every(([key, value]) => state.territoryFactionMap.has(key) && state.territoryFactionMap.get(key) === value)
   );
   const regionsChanged = JSON.stringify(nextRegions) !== JSON.stringify(state.territoryFactionRegions);
-  if (!assignmentsChanged && !regionsChanged) return false;
+  const imagesChanged = JSON.stringify(nextImages) !== JSON.stringify(state.territoryFactionImages);
+  if (!assignmentsChanged && !regionsChanged && !imagesChanged) return false;
   state.territoryFactionMap = nextAssignments;
   state.territoryFactionRegions = nextRegions;
+  state.territoryFactionImages = nextImages;
   if (assignmentsChanged) {
     [state.knownByKey, state.savedByKey, state.reviewByKey, state.gridMarkers].forEach((collection) => {
       collection.forEach((item, key) => {

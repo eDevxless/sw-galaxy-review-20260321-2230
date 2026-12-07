@@ -384,7 +384,36 @@
       visible: entry.visible,
       planetCount: territoryPlanetCounts.get(entry.id) || 0,
     }));
-    window.MapAdminApi.setTerritoryFactionMap(assignments, territoryRegions);
+    const territoryImages = state.data.images
+      .filter((entry) => entry.visible !== false && entry.url && layer(entry.layerId || "banners")?.visible !== false)
+      .filter((entry) => !entry.factionId || activeScopeMatches(faction(entry.factionId), mode))
+      .map((entry) => ({
+        id: entry.id,
+        factionId: entry.factionId,
+        url: entry.url,
+        x: entry.x,
+        y: entry.y,
+        width: entry.width,
+        height: entry.height,
+        rotation: entry.rotation,
+        opacity: entry.opacity,
+        visible: entry.visible !== false,
+      }));
+    window.MapAdminApi.setTerritoryFactionMap(assignments, territoryRegions, territoryImages);
+  }
+
+  function defaultBannerPosition(factionId) {
+    const territory = state.data?.territories
+      .filter((entry) => entry.closed && entry.points.length >= 3 && entry.factionId === factionId)
+      .sort((left, right) => right.points.length - left.points.length)[0];
+    if (!territory) return { x: 0.5, y: 0.5 };
+    const samples = pathSamples(territory.points);
+    if (!samples.length) return { x: 0.5, y: 0.5 };
+    const total = samples.reduce((sum, point) => ({ x: sum.x + point.x, y: sum.y + point.y }), { x: 0, y: 0 });
+    return {
+      x: clamp(total.x / samples.length, 0.02, 0.98),
+      y: clamp(total.y / samples.length, 0.02, 0.98),
+    };
   }
 
   function makeSvgOverlay(viewer, width, height, name, zIndex) {
@@ -1971,6 +2000,7 @@
       const width = 0.075;
       const height = clamp(width * dimensions.height / Math.max(1, dimensions.width), 0.02, 0.15);
       const assignedFaction = state.pendingFactionBanner || state.activeFactionId;
+      const position = defaultBannerPosition(assignedFaction);
       const meta = faction(assignedFaction);
       pushHistory();
       if (meta && state.pendingFactionBanner && url.startsWith("https://")) meta.bannerUrl = url;
@@ -1981,8 +2011,8 @@
         factionId: assignedFaction || "",
         layerId: state.activeGraphicsLayerId || "banners",
         url,
-        x: 0.5,
-        y: 0.5,
+        x: position.x,
+        y: position.y,
         width,
         height,
         rotation: 0,
