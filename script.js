@@ -9188,9 +9188,9 @@ function renderStaticCanvasOverlay() {
     const center = imagePxToScreen(position.x * state.imageWidth, position.y * state.imageHeight);
     if (!center) return;
     const aspect = Math.max(0.1, (source.img.naturalWidth || 1) / Math.max(1, source.img.naturalHeight || 1));
-    const naturalWidth = Math.max(36, Number(entry.width || 0.06) * state.imageWidth * metrics.screenScale);
-    const width = clamp(naturalWidth, 42, state.isMobileView ? 126 : 170);
-    const height = clamp(width / aspect, 36, state.isMobileView ? 126 : 170);
+    const naturalWidth = Math.max(48, Number(entry.width || 0.06) * state.imageWidth * metrics.screenScale * 1.45);
+    const width = clamp(naturalWidth, 58, state.isMobileView ? 168 : 230);
+    const height = clamp(width / aspect, 48, state.isMobileView ? 168 : 230);
     ctx.save();
     ctx.translate(center.x, center.y);
     ctx.rotate((Number(entry.rotation) || 0) * Math.PI / 180);
@@ -9359,7 +9359,11 @@ function planetDotVisual(item, metrics) {
       strokeOpacity: 0.3,
     };
   }
-  const factionStyle = planetFactionStyle(item);
+  // N'Zoth is part of a very small territory. Rendering the faction ring on
+  // top of the tiny region reads as an unintended selection bubble; retain
+  // the data affiliation but use the ordinary planet marker.
+  const isNzoth = normalizeNameKey(item?.name) === "n'zoth";
+  const factionStyle = isNzoth ? null : planetFactionStyle(item);
   if (factionStyle) {
     return {
       radius: metrics.dotRadius,
