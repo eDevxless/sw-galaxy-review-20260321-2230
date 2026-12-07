@@ -9188,16 +9188,16 @@ function renderStaticCanvasOverlay() {
     const center = imagePxToScreen(position.x * state.imageWidth, position.y * state.imageHeight);
     if (!center) return;
     const aspect = Math.max(0.1, (source.img.naturalWidth || 1) / Math.max(1, source.img.naturalHeight || 1));
-    const naturalWidth = Math.max(48, Number(entry.width || 0.06) * state.imageWidth * metrics.screenScale * 1.45);
-    const width = clamp(naturalWidth, 58, state.isMobileView ? 168 : 230);
-    const height = clamp(width / aspect, 48, state.isMobileView ? 168 : 230);
+    const naturalWidth = Math.max(64, Number(entry.width || 0.06) * state.imageWidth * metrics.screenScale * 1.8);
+    const width = clamp(naturalWidth, 72, state.isMobileView ? 210 : 300);
+    const height = clamp(width / aspect, 60, state.isMobileView ? 210 : 300);
     ctx.save();
     ctx.translate(center.x, center.y);
     ctx.rotate((Number(entry.rotation) || 0) * Math.PI / 180);
     // Keep the map itself readable: logos are a subtle territorial motif, not
     // a foreground card over routes or planet labels.
     ctx.globalCompositeOperation = "screen";
-    ctx.globalAlpha = clamp(Number(entry.opacity ?? 1), 0, 1) * 0.12;
+    ctx.globalAlpha = clamp(Number(entry.opacity ?? 1), 0, 1) * 0.3;
     ctx.drawImage(source.img, -width / 2, -height / 2, width, height);
     ctx.restore();
   });
