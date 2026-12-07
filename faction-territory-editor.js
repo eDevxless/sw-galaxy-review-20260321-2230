@@ -774,7 +774,7 @@
         image.setAttribute("width", String(entry.width * state.width));
         image.setAttribute("height", String(entry.height * state.height));
         image.setAttribute("preserveAspectRatio", "none");
-        image.setAttribute("opacity", String(entry.opacity * layerOpacity(imageLayer.id) * 0.42));
+        image.setAttribute("opacity", String(entry.opacity * layerOpacity(imageLayer.id) * 0.24));
         image.setAttribute("transform", `rotate(${entry.rotation} ${entry.x * state.width} ${entry.y * state.height})`);
         image.setAttribute("href", resolvedImageUrl(entry.url));
         image.setAttribute("class", "faction-editor-object faction-banner-image");

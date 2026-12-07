@@ -6770,14 +6770,14 @@ function buildFactionFragmentSvgMarkup(fragments, metrics) {
           <path d="${regionPath}" fill="${fill}" fill-opacity="${fillOpacity.toFixed(3)}" stroke="rgba(2, 7, 12, 0.58)" stroke-width="${(strokeWidth + 1.05).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round" />
           <path d="${regionPath}" fill="none" stroke="${stroke}" stroke-opacity="0.62" stroke-width="${strokeWidth.toFixed(2)}" stroke-linejoin="round" stroke-linecap="round" />
           <g transform="translate(${fragment.cx.toFixed(2)} ${fragment.cy.toFixed(2)})">
-            ${buildFactionBannerSvg(fragment)}
+            ${factionHasTerritoryBanner(fragment.faction) ? "" : buildFactionBannerSvg(fragment)}
             ${showLabel && labelPlacement.external ? `<line class="faction-fragment-label-tether" x1="0" y1="0" x2="${labelX.toFixed(2)}" y2="${labelY.toFixed(2)}" />` : ""}
             ${showLabel ? `<text
               class="faction-fragment-label"
               x="${labelX.toFixed(2)}"
               y="${labelY.toFixed(2)}"
               font-size="${labelFontSize.toFixed(2)}"
-              fill="rgba(249, 252, 255, 0.98)"
+              fill="${labelColor}"
               stroke="rgba(4, 10, 17, 0.94)"
               stroke-width="${clamp(labelFontSize * 0.18, 2, 10).toFixed(2)}"
               paint-order="stroke"
@@ -9162,12 +9162,14 @@ function renderStaticCanvasOverlay() {
       ctx.globalAlpha = 0.62;
       ctx.stroke();
       ctx.restore();
-      drawFactionBannerCanvas(ctx, {
-        ...fragment,
-        cx: center.x,
-        cy: center.y,
-        bannerSize: fragment.bannerSize * scale,
-      });
+      if (!factionHasTerritoryBanner(fragment.faction)) {
+        drawFactionBannerCanvas(ctx, {
+          ...fragment,
+          cx: center.x,
+          cy: center.y,
+          bannerSize: fragment.bannerSize * scale,
+        });
+      }
       const name = String(meta?.name || FACTION_LABELS[fragment.faction] || fragment.faction);
       const hasBanner = Boolean(FACTION_LOGO_URLS[fragment.faction]) || factionHasTerritoryBanner(fragment.faction) || ["republic", "separatist"].includes(fragment.faction);
       const labelFontSize = clamp(metrics.screenPlanetLabelSize * 1.15, 10, 18);
@@ -9197,7 +9199,7 @@ function renderStaticCanvasOverlay() {
           fontSize: fittedFontSize,
           align: "center",
           baseline: "middle",
-          fill: "rgba(249, 252, 255, 0.98)",
+          fill: meta?.color || visual.glowHex,
           stroke: "rgba(4, 10, 17, 0.94)",
           strokeWidth: Math.max(2, fittedFontSize * 0.18),
           weight: 750,
@@ -9220,7 +9222,7 @@ function renderStaticCanvasOverlay() {
     // Keep the map itself readable: logos are a subtle territorial motif, not
     // a foreground card over routes or planet labels.
     ctx.globalCompositeOperation = "screen";
-    ctx.globalAlpha = clamp(Number(entry.opacity ?? 1), 0, 1) * 0.3;
+    ctx.globalAlpha = clamp(Number(entry.opacity ?? 1), 0, 1) * 0.18;
     ctx.drawImage(source.img, -width / 2, -height / 2, width, height);
     ctx.restore();
   });
