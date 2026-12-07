@@ -1994,8 +1994,12 @@
       if (candidate && candidate.size <= 900_000) { blob = candidate; break; }
     }
     if (!blob) throw new Error("Das Logo konnte nicht ausreichend komprimiert werden. Bitte ein PNG, WebP oder JPEG mit weniger Details verwenden.");
-    const filename = `${file.name.replace(/\.[^.]+$/, "") || "fraktionslogo"}.webp`;
-    return new File([blob], filename, { type: "image/webp" });
+    // Some mobile browsers fall back to PNG even when WebP was requested.
+    // Preserve the real MIME type so server-side validation stays correct.
+    const mime = blob.type === "image/png" ? "image/png" : "image/webp";
+    const extension = mime === "image/png" ? "png" : "webp";
+    const filename = `${file.name.replace(/\.[^.]+$/, "") || "fraktionslogo"}.${extension}`;
+    return new File([blob], filename, { type: mime });
   }
 
   async function importImageFile(file) {
@@ -2022,7 +2026,7 @@
             body: JSON.stringify({ filename: preparedFile.name, dataUrl }),
           });
           const result = await response.json().catch(() => ({}));
-          if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
+          if (!response.ok) throw new Error(result.detail || result.error || `HTTP ${response.status}`);
           url = result.url;
         } catch (uploadError) {
           throw new Error(`Logo-Upload fehlgeschlagen: ${uploadError?.message || uploadError}`);

@@ -53,6 +53,8 @@ module.exports = async function handler(req, res) {
     });
     res.status(200).json({ url: blob.url, contentType: mime, size: buffer.length });
   } catch (error) {
-    res.status(500).json({ error: "Banner-Upload fehlgeschlagen.", detail: String(error?.message || error) });
+    const detail = String(error?.message || error).slice(0, 240);
+    console.error("[upload-banner] blob upload failed:", detail);
+    res.status(500).json({ error: "Banner-Upload fehlgeschlagen.", detail: `Vercel Blob: ${detail}` });
   }
 };
