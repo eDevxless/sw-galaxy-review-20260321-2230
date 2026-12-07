@@ -4206,6 +4206,13 @@ body.desktop-window-dragging .window-drag-handle * {
   pointer-events: none;
 }
 
+.map-data-overlay .faction-fragment-label-tether {
+  stroke: rgba(230, 240, 247, 0.52);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 7;
+  pointer-events: none;
+}
+
 .grid-box.current {
   border-color: var(--grid);
   background: rgba(109, 227, 215, 0.08);

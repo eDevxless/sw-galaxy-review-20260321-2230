@@ -6611,7 +6611,47 @@ function factionLabelPlacement(fragment, labelWidth, hasBanner) {
     ? fragment.region.points.map((point) => point?.anchor || point).filter(Boolean)
     : [];
   const center = { x: fragment.cx, y: fragment.cy };
-  if (regionPoints.length < 3 || !state.imageWidth || !state.imageHeight) return center;
+  if (regionPoints.length < 3 || !state.imageWidth || !state.imageHeight) {
+    return { ...center, external: false, anchorX: center.x, anchorY: center.y, small: false };
+  }
+  const imagePoints = regionPoints.map((point) => ({ x: point.x * state.imageWidth, y: point.y * state.imageHeight }));
+  const bounds = imagePoints.reduce(
+    (current, point) => ({
+      left: Math.min(current.left, point.x), right: Math.max(current.right, point.x),
+      top: Math.min(current.top, point.y), bottom: Math.max(current.bottom, point.y),
+    }),
+    { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity }
+  );
+  const width = Math.max(1, bounds.right - bounds.left);
+  const height = Math.max(1, bounds.bottom - bounds.top);
+  const small = width < labelWidth * 1.15 || height < Math.max(72, labelWidth * 0.3);
+
+  const planets = allRenderableMapItems().filter((item) => Number.isFinite(item?.x) && Number.isFinite(item?.y));
+  const scoreCandidates = (candidates, minimumDistance) => {
+    const scored = candidates.map((candidate, index) => {
+      const nearest = planets.reduce((distance, planet) => Math.min(distance, Math.hypot(planet.x - candidate.x, planet.y - candidate.y)), Number.POSITIVE_INFINITY);
+      return { ...candidate, index, nearest };
+    });
+    return scored.find((candidate) => candidate.nearest >= minimumDistance) || scored.sort((left, right) => right.nearest - left.nearest)[0];
+  };
+
+  if (small) {
+    // Small territories cannot carry a readable name. Place it beside the
+    // territory, preferring the lower edge, while retaining a short tether.
+    const margin = Math.max(28, Math.min(72, labelWidth * 0.16));
+    const distances = [margin, margin + 70, margin + 150, margin + 250];
+    const candidates = distances.flatMap((distance) => [
+      { x: center.x, y: bounds.bottom + distance, external: true },
+      { x: center.x, y: bounds.top - distance, external: true },
+      { x: bounds.right + distance, y: center.y, external: true },
+      { x: bounds.left - distance, y: center.y, external: true },
+    ]).map((candidate) => ({
+      ...candidate,
+      x: clamp(candidate.x, labelWidth * 0.5 + 18, state.imageWidth - labelWidth * 0.5 - 18),
+      y: clamp(candidate.y, 26, state.imageHeight - 26),
+    }));
+    return { ...scoreCandidates(candidates, Math.max(labelWidth * 0.72, 120)), anchorX: center.x, anchorY: center.y, small: true };
+  }
 
   // Give the title its own patch of territory instead of stacking it over the
   // crest at the geometric center. Prefer space below the crest, then choose
@@ -6624,15 +6664,9 @@ function factionLabelPlacement(fragment, labelWidth, hasBanner) {
     { x: center.x - spacing * 0.7, y: center.y + spacing * 0.48 },
     center,
   ].filter((candidate) => pointInPolygon({ x: candidate.x / state.imageWidth, y: candidate.y / state.imageHeight }, regionPoints));
-  if (!candidates.length) return center;
-
-  const planets = allRenderableMapItems().filter((item) => Number.isFinite(item?.x) && Number.isFinite(item?.y));
+  if (!candidates.length) return { ...center, external: false, anchorX: center.x, anchorY: center.y, small: false };
   const minimumDistance = Math.max(labelWidth * 0.5, spacing * 0.7);
-  const scored = candidates.map((candidate, index) => {
-    const nearest = planets.reduce((distance, planet) => Math.min(distance, Math.hypot(planet.x - candidate.x, planet.y - candidate.y)), Number.POSITIVE_INFINITY);
-    return { ...candidate, index, nearest };
-  });
-  return scored.find((candidate) => candidate.nearest >= minimumDistance) || scored.sort((left, right) => right.nearest - left.nearest)[0];
+  return { ...scoreCandidates(candidates, minimumDistance), external: false, anchorX: center.x, anchorY: center.y, small: false };
 }
 
 function buildFactionFragmentSvgMarkup(fragments, metrics) {
@@ -6651,6 +6685,8 @@ function buildFactionFragmentSvgMarkup(fragments, metrics) {
       const labelPlacement = factionLabelPlacement(fragment, estimatedLabelWidth, hasBanner);
       const labelX = labelPlacement.x - fragment.cx;
       const labelY = labelPlacement.y - fragment.cy;
+      // Large territories keep their label inside the fill; only genuinely
+      // small territories use the external, tethered placement above.
       const showLabel = metrics.zoomFactor >= (state.isMobileView ? 2.3 : 1.55);
       const factionKey = `faction:${fragment.faction}`;
       const regionPath = svgPathFromVectorPath(fragment.region);
@@ -6668,12 +6704,13 @@ function buildFactionFragmentSvgMarkup(fragments, metrics) {
           <path d="${regionPath}" fill="none" stroke="${stroke}" stroke-opacity="0.62" stroke-width="${strokeWidth.toFixed(2)}" stroke-linejoin="round" stroke-linecap="round" />
           <g transform="translate(${fragment.cx.toFixed(2)} ${fragment.cy.toFixed(2)})">
             ${buildFactionBannerSvg(fragment)}
+            ${showLabel && labelPlacement.external ? `<line class="faction-fragment-label-tether" x1="0" y1="0" x2="${labelX.toFixed(2)}" y2="${labelY.toFixed(2)}" />` : ""}
             ${showLabel ? `<text
               class="faction-fragment-label"
               x="${labelX.toFixed(2)}"
               y="${labelY.toFixed(2)}"
               font-size="${labelFontSize.toFixed(2)}"
-              fill="${labelColor}"
+              fill="rgba(249, 252, 255, 0.98)"
               stroke="rgba(4, 10, 17, 0.94)"
               stroke-width="${clamp(labelFontSize * 0.18, 2, 10).toFixed(2)}"
               paint-order="stroke"
