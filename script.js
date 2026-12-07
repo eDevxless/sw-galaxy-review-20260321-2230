@@ -9135,9 +9135,7 @@ function renderStaticCanvasOverlay() {
   const screenGuideWidth = Math.max(0.9, metrics.guideStroke * metrics.screenScale);
   const screenDotStroke = Math.max(0.75, metrics.dotStroke * metrics.screenScale);
 
-  factionFragments
-    .filter((fragment) => fragmentInBounds(fragment, bounds))
-    .forEach((fragment) => {
+  factionFragments.forEach((fragment) => {
       const center = imagePxToScreen(fragment.cx, fragment.cy);
       if (!center) return;
       const scale = metrics.screenScale;
@@ -9157,8 +9155,14 @@ function renderStaticCanvasOverlay() {
       const labelPlacement = factionLabelPlacement(fragment, measuredLabelWidth / Math.max(scale, 0.001), hasBanner, scale);
       const isCompactTerritory = labelPlacement.small;
       ctx.save();
-      if (!isCompactTerritory) {
-        drawCanvasBezierPath(ctx, fragment.region);
+      drawCanvasBezierPath(ctx, fragment.region);
+      if (isCompactTerritory) {
+        // A small territory needs a subtle presence without turning the
+        // enclosed planet into a coloured bubble or a heavy outlined shape.
+        ctx.fillStyle = fill;
+        ctx.globalAlpha = Math.min(0.1, fillOpacity * 0.32);
+        ctx.fill();
+      } else {
         ctx.fillStyle = fill;
         ctx.globalAlpha = fillOpacity;
         ctx.fill();
