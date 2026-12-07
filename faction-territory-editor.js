@@ -1972,23 +1972,28 @@
   async function prepareBannerFile(file) {
     const sourceUrl = await readFileAsDataUrl(file);
     const dimensions = await readImageDimensions(sourceUrl);
-    const maxSide = 1600;
-    const scale = Math.min(1, maxSide / Math.max(dimensions.width, dimensions.height));
-    const width = Math.max(1, Math.round(dimensions.width * scale));
-    const height = Math.max(1, Math.round(dimensions.height * scale));
     const image = await new Promise((resolve, reject) => {
       const element = new Image();
       element.onload = () => resolve(element);
       element.onerror = () => reject(new Error("Bilddatei ist beschädigt oder nicht lesbar."));
       element.src = sourceUrl;
     });
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext("2d", { alpha: true });
-    context.drawImage(image, 0, 0, width, height);
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.84));
-    if (!blob || blob.size > 1_500_000) throw new Error("Das Logo ist nach der Optimierung noch zu groß. Bitte eine Datei unter 1,5 MB verwenden.");
+    const attempts = [[1400, 0.78], [1100, 0.72], [900, 0.66]];
+    let blob = null;
+    for (const [maxSide, quality] of attempts) {
+      const scale = Math.min(1, maxSide / Math.max(dimensions.width, dimensions.height));
+      const width = Math.max(1, Math.round(dimensions.width * scale));
+      const height = Math.max(1, Math.round(dimensions.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d", { alpha: true });
+      if (!context) throw new Error("Die Bildaufbereitung wird von diesem Browser nicht unterstützt.");
+      context.drawImage(image, 0, 0, width, height);
+      const candidate = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", quality));
+      if (candidate && candidate.size <= 900_000) { blob = candidate; break; }
+    }
+    if (!blob) throw new Error("Das Logo konnte nicht ausreichend komprimiert werden. Bitte ein PNG, WebP oder JPEG mit weniger Details verwenden.");
     const filename = `${file.name.replace(/\.[^.]+$/, "") || "fraktionslogo"}.webp`;
     return new File([blob], filename, { type: "image/webp" });
   }
@@ -2059,6 +2064,7 @@
       showToast(`„${file.name}“ importiert. Transparenz und Originalpixel bleiben erhalten.`);
     } catch (error) {
       state.pendingFactionBanner = "";
+      console.error("[faction-banner] import failed", error);
       showToast(`Bild konnte nicht importiert werden: ${error?.message || error}`, true);
     }
   }
