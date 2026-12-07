@@ -6382,9 +6382,12 @@ function resolveTerritoryBannerPosition(entry, fragments = ensureFactionFragment
   const faction = normalizeFaction(entry?.factionId);
   const x = Number(entry?.x);
   const y = Number(entry?.y);
+  // A freshly imported banner used to be stored at the map center. Treat that
+  // legacy default as unplaced so it cannot appear over another faction.
+  const isLegacyCenterPosition = Math.abs(x - 0.5) < 0.0001 && Math.abs(y - 0.5) < 0.0001;
   const regions = state.territoryFactionRegions.filter((region) => normalizeFaction(region?.factionId || region?.faction) === faction);
   const pointIsInside = regions.some((region) => pointInPolygon({ x, y }, (region.points || []).map((point) => point?.anchor || point)));
-  if (Number.isFinite(x) && Number.isFinite(y) && pointIsInside) return { x, y };
+  if (Number.isFinite(x) && Number.isFinite(y) && pointIsInside && !isLegacyCenterPosition) return { x, y };
   const fallback = fragments.filter((fragment) => fragment.faction === faction).sort((left, right) => right.count - left.count)[0];
   return fallback ? { x: fallback.cx / state.imageWidth, y: fallback.cy / state.imageHeight } : null;
 }
@@ -9214,7 +9217,9 @@ function renderStaticCanvasOverlay() {
     ctx.save();
     ctx.translate(center.x, center.y);
     ctx.rotate((Number(entry.rotation) || 0) * Math.PI / 180);
-    ctx.globalAlpha = clamp(Number(entry.opacity ?? 1), 0, 1) * 0.88;
+    // Keep the map itself readable: logos are a subtle territorial motif, not
+    // a foreground card over routes or planet labels.
+    ctx.globalAlpha = clamp(Number(entry.opacity ?? 1), 0, 1) * 0.46;
     ctx.drawImage(source.img, -width / 2, -height / 2, width, height);
     ctx.restore();
   });
