@@ -6406,6 +6406,16 @@ function factionHasTerritoryBanner(factionId) {
   return state.territoryFactionImages.some((entry) => entry?.visible !== false && entry?.url && normalizeFaction(entry.factionId) === faction);
 }
 
+function readableFactionLabelColor(value, fallback = "#dce7ff") {
+  const hex = String(value || "").trim().replace(/^#/, "");
+  if (!/^[0-9a-f]{6}$/i.test(hex)) return fallback;
+  const rgb = [0, 2, 4].map((index) => Number.parseInt(hex.slice(index, index + 2), 16));
+  const luminance = (rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722) / 255;
+  const mix = luminance < 0.46 ? 0.5 : 0.18;
+  const raised = rgb.map((channel) => Math.round(channel + (255 - channel) * mix));
+  return `rgb(${raised.join(", ")})`;
+}
+
 function getFactionLogoImage(faction) {
   const url = FACTION_LOGO_URLS[faction];
   if (!url) return null;
@@ -6732,7 +6742,7 @@ function buildFactionFragmentSvgMarkup(fragments, metrics) {
       const visual = factionFragmentVisual(fragment.faction);
       const meta = state.territoryFactionMeta.get(fragment.faction);
       const name = String(meta?.name || FACTION_LABELS[fragment.faction] || fragment.faction);
-      const labelColor = meta?.color || visual.glowHex;
+      const labelColor = readableFactionLabelColor(meta?.color || visual.glowHex);
       const labelWidth = Math.max(80, fragment.ambientRx * 1.5);
       const estimatedLabelWidth = name.length * labelFontSize * 0.62;
       const hasBanner = Boolean(FACTION_LOGO_URLS[fragment.faction]) || factionHasTerritoryBanner(fragment.faction) || ["republic", "separatist"].includes(fragment.faction);
@@ -9099,6 +9109,11 @@ function renderStaticCanvasOverlay() {
   const labelBounds = viewportImageBounds(0);
   const factionFragments = visibleFactionFragments(ensureFactionFragments());
   const reservedFactionLabelBoxes = factionLabelReservationBoxes(factionFragments, metrics);
+  const territoryBannerByFaction = new Map();
+  visibleTerritoryBannerEntries(factionFragments, metrics).forEach((banner) => {
+    const faction = normalizeFaction(banner.entry?.factionId);
+    if (faction && !territoryBannerByFaction.has(faction)) territoryBannerByFaction.set(faction, banner);
+  });
   const overlayKey = `${state.staticOverlayVersion}|${mapFilterSignature()}|${metrics.signature}|${state.showRejected ? 1 : 0}|${state.currentGrid}|${overlayBoundsSignature(
     bounds
   )}|labels:${overlayBoundsSignature(labelBounds)}`;
@@ -9132,30 +9147,6 @@ function renderStaticCanvasOverlay() {
       const stroke = fragment.region?.strokeColor || meta?.color || visual.glowHex;
       const fillOpacity = territoryFillOpacity(fragment.region);
       const strokeWidth = clamp(Number(fragment.region?.strokeWidth ?? 2), 0.85, 3.5) * scale;
-      ctx.save();
-      drawCanvasBezierPath(ctx, fragment.region);
-      ctx.fillStyle = fill;
-      ctx.globalAlpha = fillOpacity;
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.lineJoin = "round";
-      ctx.lineCap = "round";
-      ctx.lineWidth = strokeWidth + Math.max(0.8, 1.05 * scale);
-      ctx.strokeStyle = "rgba(2, 7, 12, 0.58)";
-      ctx.stroke();
-      ctx.lineWidth = strokeWidth;
-      ctx.strokeStyle = stroke;
-      ctx.globalAlpha = 0.62;
-      ctx.stroke();
-      ctx.restore();
-      if (!factionHasTerritoryBanner(fragment.faction)) {
-        drawFactionBannerCanvas(ctx, {
-          ...fragment,
-          cx: center.x,
-          cy: center.y,
-          bannerSize: fragment.bannerSize * scale,
-        });
-      }
       const name = String(meta?.name || FACTION_LABELS[fragment.faction] || fragment.faction);
       const hasBanner = Boolean(FACTION_LOGO_URLS[fragment.faction]) || factionHasTerritoryBanner(fragment.faction) || ["republic", "separatist"].includes(fragment.faction);
       const labelFontSize = clamp(metrics.screenPlanetLabelSize * 1.15, 10, 18);
@@ -9164,6 +9155,51 @@ function renderStaticCanvasOverlay() {
       const measuredLabelWidth = ctx.measureText(name).width;
       ctx.restore();
       const labelPlacement = factionLabelPlacement(fragment, measuredLabelWidth / Math.max(scale, 0.001), hasBanner, scale);
+      const isCompactTerritory = labelPlacement.small;
+      ctx.save();
+      if (!isCompactTerritory) {
+        drawCanvasBezierPath(ctx, fragment.region);
+        ctx.fillStyle = fill;
+        ctx.globalAlpha = fillOpacity;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.lineWidth = strokeWidth + Math.max(0.8, 1.05 * scale);
+        ctx.strokeStyle = "rgba(2, 7, 12, 0.58)";
+        ctx.stroke();
+        ctx.lineWidth = strokeWidth;
+        ctx.strokeStyle = stroke;
+        ctx.globalAlpha = 0.62;
+        ctx.stroke();
+      }
+      ctx.restore();
+      const customBanner = territoryBannerByFaction.get(fragment.faction);
+      if (!isCompactTerritory && customBanner) {
+        const source = getTerritoryBannerImage(customBanner.entry.url);
+        if (source?.ready && !source.failed) {
+          const bannerCenter = imagePxToScreen(customBanner.position.x * state.imageWidth, customBanner.position.y * state.imageHeight) || center;
+          const aspect = Math.max(0.1, (source.img.naturalWidth || 1) / Math.max(1, source.img.naturalHeight || 1));
+          const naturalWidth = Math.max(64, Number(customBanner.entry.width || 0.06) * state.imageWidth * scale * 1.6);
+          const safeWidth = Math.max(72, Math.min(fragment.coreRx * scale * 1.05, state.isMobileView ? 220 : 320));
+          const bannerWidth = clamp(naturalWidth, 72, safeWidth);
+          const bannerHeight = Math.min(bannerWidth / aspect, safeWidth);
+          ctx.save();
+          ctx.translate(bannerCenter.x, bannerCenter.y);
+          ctx.rotate((Number(customBanner.entry.rotation) || 0) * Math.PI / 180);
+          ctx.globalCompositeOperation = "screen";
+          ctx.globalAlpha = clamp(Number(customBanner.entry.opacity ?? 1), 0, 1) * 0.34;
+          ctx.drawImage(source.img, -bannerWidth / 2, -bannerHeight / 2, bannerWidth, bannerHeight);
+          ctx.restore();
+        }
+      } else if (!isCompactTerritory && !factionHasTerritoryBanner(fragment.faction)) {
+        drawFactionBannerCanvas(ctx, {
+          ...fragment,
+          cx: center.x,
+          cy: center.y,
+          bannerSize: fragment.bannerSize * scale,
+        });
+      }
       const labelScreen = imagePxToScreen(labelPlacement.x, labelPlacement.y) || center;
       const labelMaxWidth = labelPlacement.small ? measuredLabelWidth : Math.max(60, fragment.ambientRx * scale * 1.5);
       const fittedFontSize = !labelPlacement.small && measuredLabelWidth > labelMaxWidth
@@ -9174,33 +9210,13 @@ function renderStaticCanvasOverlay() {
           fontSize: fittedFontSize,
           align: "center",
           baseline: "middle",
-          fill: meta?.color || visual.glowHex,
+          fill: readableFactionLabelColor(meta?.color || visual.glowHex),
           stroke: "rgba(4, 10, 17, 0.94)",
           strokeWidth: Math.max(2, fittedFontSize * 0.18),
           weight: 750,
         });
       }
     });
-
-  visibleTerritoryBannerEntries(factionFragments, metrics).forEach(({ entry, position }) => {
-    const source = getTerritoryBannerImage(entry.url);
-    if (!source?.ready || source.failed) return;
-    const center = imagePxToScreen(position.x * state.imageWidth, position.y * state.imageHeight);
-    if (!center) return;
-    const aspect = Math.max(0.1, (source.img.naturalWidth || 1) / Math.max(1, source.img.naturalHeight || 1));
-    const naturalWidth = Math.max(64, Number(entry.width || 0.06) * state.imageWidth * metrics.screenScale * 1.8);
-    const width = clamp(naturalWidth, 72, state.isMobileView ? 210 : 300);
-    const height = clamp(width / aspect, 60, state.isMobileView ? 210 : 300);
-    ctx.save();
-    ctx.translate(center.x, center.y);
-    ctx.rotate((Number(entry.rotation) || 0) * Math.PI / 180);
-    // Keep the map itself readable: logos are a subtle territorial motif, not
-    // a foreground card over routes or planet labels.
-    ctx.globalCompositeOperation = "screen";
-    ctx.globalAlpha = clamp(Number(entry.opacity ?? 1), 0, 1) * 0.3;
-    ctx.drawImage(source.img, -width / 2, -height / 2, width, height);
-    ctx.restore();
-  });
 
   state.gridGuides.forEach((guide) => {
     gridGuideSegments(guide).forEach((segment) => {
