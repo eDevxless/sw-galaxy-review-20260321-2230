@@ -16,7 +16,7 @@
     { value: "hutt", label: "Huttenkartelle" },
     { value: "pyke", label: "Pyke-Syndikat" },
     { value: "ohnaka", label: "Hondo Ohnakas Bande" },
-    { value: "neutral", label: "Neutral / keine Underworld-Zugehoerigkeit" },
+    { value: "neutral", label: "Neutral / no Underworld affiliation" },
   ];
 
   const state = {
@@ -97,12 +97,12 @@
     backdrop.innerHTML = `
       <div class="admin-modal-card" role="dialog" aria-labelledby="adminLoginTitle">
         <h2 id="adminLoginTitle">Admin-Login</h2>
-        <p>Passwort eingeben, um die Karte zu bearbeiten.</p>
+        <p>Enter the password to edit the map.</p>
         <label for="adminPasswordInput">Passwort</label>
         <input type="password" id="adminPasswordInput" autocomplete="current-password" autofocus />
         <div class="admin-modal-error" id="adminLoginError" role="alert"></div>
         <div class="admin-modal-actions">
-          <button type="button" class="secondary" data-action="cancel">Abbrechen</button>
+          <button type="button" class="secondary" data-action="cancel">Cancel</button>
           <button type="button" data-action="submit">Einloggen</button>
         </div>
       </div>
@@ -123,7 +123,7 @@
     const submit = async () => {
       const password = passwordInput.value;
       if (!password) {
-        errorEl.textContent = "Passwort darf nicht leer sein.";
+        errorEl.textContent = "Password cannot be empty.";
         return;
       }
       submitBtn.disabled = true;
@@ -142,14 +142,14 @@
         }
         const json = await res.json();
         if (!json.token) {
-          errorEl.textContent = "Server hat kein Token zurueckgegeben.";
+        errorEl.textContent = "The server did not return a token.";
           submitBtn.disabled = false;
           return;
         }
         saveToken(json.token);
         close();
       } catch (e) {
-        errorEl.textContent = `Netzwerkfehler: ${e?.message || e}`;
+        errorEl.textContent = `Network error: ${e?.message || e}`;
         submitBtn.disabled = false;
       }
     };
@@ -166,7 +166,7 @@
     if (!accessButton) return;
     const admin = isAdmin();
     accessButton.classList.toggle("is-active", admin);
-    accessButton.textContent = admin ? "Admin · Abmelden" : "Admin-Zugang";
+    accessButton.textContent = admin ? "Admin · Sign out" : "Admin Access";
     accessButton.onclick = () => {
       if (!isAdmin()) {
         openLoginModal();
@@ -254,7 +254,7 @@
     if (url.startsWith("data:")) {
       const approxBytes = Math.round((url.length * 3) / 4);
       const approxKb = Math.max(1, Math.round(approxBytes / 1024));
-      return `Eingebettetes Bild (${approxKb} KB)`;
+      return `Embedded image (${approxKb} KB)`;
     }
     if (url.length <= 86) return url;
     return `${url.slice(0, 48)}...${url.slice(-24)}`;
@@ -278,7 +278,7 @@
     const meta = previewEl.querySelector(".preview-meta");
     img?.addEventListener("error", () => {
       if (meta) {
-        meta.textContent = "Bild konnte nicht geladen werden. Bitte direkte Bild-URL oder Bildseite pruefen.";
+        meta.textContent = "Image could not be loaded. Check the direct image URL or image page.";
       }
     });
   }
@@ -335,16 +335,16 @@
     const mapMode = currentMapMode();
     const f = normalizeSelectedFaction(item.faction, mapMode);
     panel.innerHTML = `
-      <h3>Admin · Bearbeiten</h3>
+      <h3>Admin · Edit</h3>
       <div>
-        <label for="admEditFaction">Fraktion</label>
+        <label for="admEditFaction">Faction</label>
         <select id="admEditFaction" name="faction">
           ${renderFactionOptions(f, mapMode)}
         </select>
       </div>
       <div class="field-row">
         <div>
-          <label for="admEditClimate">Klima</label>
+          <label for="admEditClimate">Climate</label>
           <input type="text" id="admEditClimate" value="${escapeAttr(item.climate || "")}" />
         </div>
         <div>
@@ -353,7 +353,7 @@
         </div>
       </div>
       <div>
-        <label for="admEditSpecies">Spezies & Bevoelkerung</label>
+        <label for="admEditSpecies">Species & population</label>
         <input type="text" id="admEditSpecies" value="${escapeAttr(item.species_population || "")}" />
       </div>
       <div>
@@ -366,10 +366,10 @@
       item.name || "Planet"
     )}" />
         <label for="admEventText">RPG-Event Text</label>
-        <textarea id="admEventText" placeholder="Beschreibung, Lagebild oder Missionshinweis">${escapeText(
+        <textarea id="admEventText" placeholder="Description, briefing, or mission note">${escapeText(
       item.event_text || ""
     )}</textarea>
-        <input type="text" id="admEventImage" placeholder="Optionales Event-Bild (https://...)" value="${escapeAttr(
+        <input type="text" id="admEventImage" placeholder="Optional event image (https://...)" value="${escapeAttr(
       item.event_image || ""
     )}" />
       </div>
@@ -380,34 +380,34 @@
         ? `<img src="${escapeAttr(item.orbit_image)}" alt="" /><div class="preview-meta">${escapeText(
           item.orbit_image
         )}</div><button type="button" class="danger" data-action="orbit-remove">Entfernen</button>`
-        : `<div class="preview-meta">Kein Bild gesetzt — prozedurales Bild wird gezeigt.</div>`
+        : `<div class="preview-meta">No image set — a procedural image will be shown.</div>`
       }
         </div>
-        <label class="file-pick" for="admOrbitFile">Orbit-Bild hochladen (max 5 MB)</label>
+        <label class="file-pick" for="admOrbitFile">Upload orbit image (max 5 MB)</label>
         <input type="file" id="admOrbitFile" accept="image/*" />
-        <input type="text" id="admOrbitUrl" placeholder="oder URL einfuegen (https://...)" value="${escapeAttr(
+        <input type="text" id="admOrbitUrl" placeholder="or enter URL (https://...)" value="${escapeAttr(
         item.orbit_image || ""
       )}" />
       </div>
       <div>
-        <label>Planetenkarte (Bild)</label>
+        <label>Planet map (image)</label>
         <div class="admin-image-preview" id="admMapPreview">
           ${item.map_image
         ? `<img src="${escapeAttr(item.map_image)}" alt="" /><div class="preview-meta">${escapeText(
           item.map_image
         )}</div><button type="button" class="danger" data-action="map-remove">Entfernen</button>`
-        : `<div class="preview-meta">Kein Bild gesetzt.</div>`
+        : `<div class="preview-meta">No image set.</div>`
       }
         </div>
-        <label class="file-pick" for="admMapFile">Planetenkarte hochladen (max 5 MB)</label>
+        <label class="file-pick" for="admMapFile">Upload planet map (max 5 MB)</label>
         <input type="file" id="admMapFile" accept="image/*" />
-        <input type="text" id="admMapUrl" placeholder="oder URL einfuegen (https://...)" value="${escapeAttr(
+        <input type="text" id="admMapUrl" placeholder="or enter URL (https://...)" value="${escapeAttr(
         item.map_image || ""
       )}" />
       </div>
       <div class="actions">
         <button type="button" class="secondary" data-action="reset">Override loeschen</button>
-        <button type="button" data-action="save">Speichern</button>
+        <button type="button" data-action="save">Save</button>
       </div>
       <div class="admin-edit-feedback" id="admFeedback"></div>
     `;
@@ -433,10 +433,10 @@
     const syncOrbitPreview = bindImageUrlPreview(
       orbitUrl,
       orbitPreview,
-      "Kein Bild gesetzt - prozedurales Bild wird gezeigt.",
+      "No image set - a procedural image will be shown.",
       "orbit-remove"
     );
-    const syncMapPreview = bindImageUrlPreview(mapUrl, mapPreview, "Kein Bild gesetzt.", "map-remove");
+    const syncMapPreview = bindImageUrlPreview(mapUrl, mapPreview, "No image set.", "map-remove");
     const removeOrbitBtn = orbitPreview?.querySelector('[data-action="orbit-remove"]');
     const removeMapBtn = mapPreview?.querySelector('[data-action="map-remove"]');
 
@@ -450,7 +450,7 @@
           return;
         }
         feedback.classList.remove("error");
-        feedback.textContent = `${kindLabel} wird hochgeladen …`;
+        feedback.textContent = `Uploading ${kindLabel} …`;
         let dataUrl = "";
         try {
           dataUrl = await readFileAsDataUrl(file);
@@ -472,31 +472,31 @@
           const json = await res.json();
           urlInputEl.value = json.url;
           onUrlChanged?.();
-          feedback.textContent = `${kindLabel} hochgeladen — jetzt 'Speichern' klicken.`;
+          feedback.textContent = `${kindLabel} uploaded — click 'Save' now.`;
         } catch (e) {
           if (dataUrl && dataUrl.length <= LOCAL_IMAGE_FALLBACK_MAX_CHARS) {
             urlInputEl.value = dataUrl;
             onUrlChanged?.();
             feedback.classList.remove("error");
-            feedback.textContent = `${kindLabel} konnte nicht zum Server hochgeladen werden, wurde aber lokal vorgemerkt. Jetzt 'Speichern' klicken.`;
+            feedback.textContent = `${kindLabel} could not be uploaded to the server, but is saved locally for now. Click 'Save' now.`;
           } else {
             feedback.classList.add("error");
             const message = e?.name === "AbortError" ? "Upload-Zeitlimit erreicht" : e?.message || e;
-            feedback.textContent = `Fehler: ${message}. Bitte alternativ eine Bild-URL einfuegen.`;
+            feedback.textContent = `Error: ${message}. Alternatively, enter an image URL.`;
           }
         }
       });
     }
 
     bindUpload(orbitFile, orbitUrl, "Orbit-Bild", syncOrbitPreview);
-    bindUpload(mapFile, mapUrl, "Planetenkarte", syncMapPreview);
+    bindUpload(mapFile, mapUrl, "planet map", syncMapPreview);
 
     if (removeOrbitBtn) {
       removeOrbitBtn.addEventListener("click", () => {
         clearStoredImageInputValue(orbitUrl);
         syncOrbitPreview();
         feedback.classList.remove("error");
-        feedback.textContent = "Orbit-Bild auf 'leer' gesetzt — 'Speichern' klicken um zu uebernehmen.";
+        feedback.textContent = "Orbit image set to empty — click 'Save' to apply.";
       });
     }
     if (removeMapBtn) {
@@ -504,7 +504,7 @@
         clearStoredImageInputValue(mapUrl);
         syncMapPreview();
         feedback.classList.remove("error");
-        feedback.textContent = "Planetenkarte auf 'leer' gesetzt — 'Speichern' klicken um zu uebernehmen.";
+        feedback.textContent = "Planet map set to empty — click 'Save' to apply.";
       });
     }
 
@@ -513,14 +513,14 @@
       clearStoredImageInputValue(orbitUrl);
       syncOrbitPreview();
       feedback.classList.remove("error");
-      feedback.textContent = "Orbit-Bild auf 'leer' gesetzt - 'Speichern' klicken um zu uebernehmen.";
+      feedback.textContent = "Orbit image cleared - click Save to apply.";
     });
     mapPreview?.addEventListener("click", (event) => {
       if (!event.target.closest('[data-action="map-remove"]')) return;
       clearStoredImageInputValue(mapUrl);
       syncMapPreview();
       feedback.classList.remove("error");
-      feedback.textContent = "Planetenkarte auf 'leer' gesetzt - 'Speichern' klicken um zu uebernehmen.";
+      feedback.textContent = "Planet map cleared - click Save to apply.";
     });
 
     saveBtn.addEventListener("click", async () => {
@@ -555,7 +555,7 @@
         }
         if (!res.ok) {
           const detail = await res.json().catch(() => ({}));
-          throw new Error(`${detail.error || "Speichern fehlgeschlagen"}${detail.detail ? " — " + detail.detail : ""} (${res.status})`);
+          throw new Error(`${detail.error || "Save failed"}${detail.detail ? " — " + detail.detail : ""} (${res.status})`);
         }
         // Lokal direkt anwenden
         if (window.MapAdminApi?.setLocalOverride) {
@@ -565,16 +565,16 @@
         if (json.newsItem) {
           window.dispatchEvent(new CustomEvent("swmap-news-refresh", { detail: { source: "planet-event" } }));
         }
-        feedback.textContent = json.newsItem ? "Gespeichert. Event wurde im News-Kanal veroeffentlicht." : "Gespeichert.";
+        feedback.textContent = json.newsItem ? "Saved. Event was published to the news channel." : "Saved.";
       } catch (e) {
         if (window.MapAdminApi?.setLocalOverride) {
           window.MapAdminApi.setLocalOverride(item.name, fields);
           feedback.classList.remove("error");
           feedback.textContent =
-            "Server-Speichern nicht erreichbar. Aenderung wurde lokal in diesem Browser gespeichert.";
+            "Server save is unavailable. The change was saved locally in this browser.";
         } else {
           feedback.classList.add("error");
-          feedback.textContent = `Fehler: ${e?.message || e}`;
+          feedback.textContent = `Error: ${e?.message || e}`;
         }
       } finally {
         saveBtn.disabled = false;
@@ -611,10 +611,10 @@
           window.MapAdminApi.clearLocalOverride(item.name);
           feedback.classList.remove("error");
           feedback.textContent =
-            "Server-Loeschen nicht erreichbar. Lokaler Override wurde geloescht; bitte Seite neu laden.";
+            "The server could not be reached for deletion. The local override was removed; please reload the page.";
         } else {
           feedback.classList.add("error");
-          feedback.textContent = `Fehler: ${e?.message || e}`;
+          feedback.textContent = `Error: ${e?.message || e}`;
         }
       } finally {
         resetBtn.disabled = false;

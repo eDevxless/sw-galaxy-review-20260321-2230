@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
@@ -7,12 +7,12 @@
   <title>Star Wars Galaxy Map</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <meta name="description"
-    content="Interaktive Star-Wars-Galaxiekarte mit Planetenpunkten, Koordinaten und Vektor-Layern." />
+    content="Interactive Star Wars galaxy map with planets, coordinates, and vector layers." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Star Wars Galaxy Map" />
   <meta property="og:title" content="Star Wars Galaxy Map" />
   <meta property="og:description"
-    content="Interaktive Star-Wars-Galaxiekarte mit Planetenpunkten, Hyperraumrouten und Fraktionen. Suche, Reiserechner und 3D-Ansicht inklusive." />
+    content="Interactive Star Wars galaxy map with planets, hyperspace routes, and factions. Includes search, route planner, and 3D view." />
   <meta property="og:url" content="https://star-wars-galaxy-map-alpha.vercel.app/" />
   <meta property="og:image" content="https://star-wars-galaxy-map-alpha.vercel.app/assets/og-preview.jpg" />
   <meta property="og:image:width" content="900" />
@@ -22,7 +22,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Star Wars Galaxy Map" />
   <meta name="twitter:description"
-    content="Interaktive Star-Wars-Galaxiekarte mit Planetenpunkten, Hyperraumrouten und Fraktionen." />
+    content="Interactive Star Wars galaxy map with planets, hyperspace routes, and factions." />
   <meta name="twitter:image" content="https://star-wars-galaxy-map-alpha.vercel.app/assets/og-preview.jpg" />
   <meta name="theme-color" content="#0a1422" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
@@ -39,10 +39,10 @@
     <div class="landing-intro-copy">
       <p class="landing-intro-kicker">Galaxy approach</p>
       <div class="landing-intro-prompt-wrap">
-        <span id="landingPromptVerb" class="landing-intro-prompt">lädt</span>
+        <span id="landingPromptVerb" class="landing-intro-prompt">loading</span>
         <span class="landing-intro-prompt-arrow" aria-hidden="true"></span>
       </div>
-      <p id="landingPromptHint" class="landing-intro-hint">um die Sternenkarte freizulegen</p>
+      <p id="landingPromptHint" class="landing-intro-hint">to reveal the star map</p>
     </div>
   </div>
   <script>
@@ -122,7 +122,7 @@
       };
     })();
   </script>
-  <button type="button" class="admin-access-link" id="adminAccessButton">Admin-Zugang</button>
+  <button type="button" class="admin-access-link" id="adminAccessButton">Admin Access</button>
   <main class="app-shell">
     <svg class="icon-sprite" aria-hidden="true" focusable="false">
       <symbol id="icon-route" viewBox="0 0 24 24">
@@ -166,7 +166,7 @@
       </div>
 
       <div class="search-wrap">
-        <input type="text" id="searchInput" placeholder="Planet, Fraktion oder Route suchen..." autocomplete="off" />
+        <input type="text" id="searchInput" placeholder="Search planet, faction, or route..." autocomplete="off" />
         <ul id="searchResults" class="search-dropdown"></ul>
       </div>
     </header>
@@ -177,7 +177,7 @@
           <svg class="menu-icon" aria-hidden="true">
             <use href="#icon-route"></use>
           </svg>
-          <span class="menu-label">Reiserechner</span>
+          <span class="menu-label">Travel Calculator</span>
         </button>
         <button type="button" class="desktop-panel-launcher has-badge" data-window-open="news">
           <svg class="menu-icon" aria-hidden="true">
@@ -190,19 +190,19 @@
           <svg class="menu-icon" aria-hidden="true">
             <use href="#icon-planet"></use>
           </svg>
-          <span class="menu-label">Planeten</span>
+          <span class="menu-label">Planets</span>
         </button>
         <button type="button" class="desktop-panel-launcher" data-window-open="mapTools">
           <svg class="menu-icon" aria-hidden="true">
             <use href="#icon-filter"></use>
           </svg>
-          <span class="menu-label">Filter u Legende</span>
+          <span class="menu-label">Filters & Legend</span>
         </button>
         <button type="button" class="desktop-panel-launcher" data-window-open="detail">
           <svg class="menu-icon" aria-hidden="true">
             <use href="#icon-faction"></use>
           </svg>
-          <span class="menu-label">Fraktion</span>
+          <span class="menu-label">Faction</span>
         </button>
       </div>
       <button type="button" id="viewModeToggleButton" class="view-mode-fab" aria-label="Zu 3D wechseln"
@@ -214,30 +214,30 @@
         <section class="panel-card travel-card collapsible-card desktop-floating-window" data-window-key="travel">
           <div class="desktop-window-head">
             <div class="window-drag-handle window-drag-handle-inline" data-window-handle="travel"
-              aria-label="Reiserechner verschieben">
+              aria-label="Move travel calculator">
               <span class="window-drag-handle-bar" aria-hidden="true"></span>
             </div>
             <div class="window-controls">
               <button type="button" class="window-maximize" data-window-maximize="travel"
-                aria-label="Reiserechner maximieren" title="Maximieren"></button>
+                aria-label="Maximize travel calculator" title="Maximize"></button>
               <button type="button" class="window-close" data-window-close="travel"
-                aria-label="Reiserechner schließen">&times;</button>
+                aria-label="Close route planner">&times;</button>
             </div>
           </div>
           <div class="mobile-screen-head">
             <div class="mobile-screen-copy">
-              <span class="mobile-screen-eyebrow">Menü</span>
+              <span class="mobile-screen-eyebrow">Menu</span>
               <span class="mobile-screen-title">Hyperraumberechnung</span>
             </div>
             <button type="button" class="mobile-screen-close" data-mobile-close="menu"
-              aria-label="Mobile Ansicht schließen">
+              aria-label="Close mobile view">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>
           <button type="button" class="section-toggle" data-panel-toggle="travel" aria-controls="travelPanelBody"
             aria-expanded="true">
             <span class="section-toggle-main">
-              <span class="section-toggle-title">Reiserechner</span>
+              <span class="section-toggle-title">Travel Calculator</span>
               <span id="travelModeChip" class="pill muted">Grid</span>
             </span>
             <span class="section-toggle-arrow" aria-hidden="true"></span>
@@ -245,58 +245,58 @@
 
           <div id="travelPanelBody" class="panel-body">
             <div class="travel-form">
-              <label class="field-label" for="travelStartInput">Startplanet</label>
-              <input type="text" id="travelStartInput" list="travelPlanetOptions" placeholder="Planetenname eingeben"
+              <label class="field-label" for="travelStartInput">Origin planet</label>
+              <input type="text" id="travelStartInput" list="travelPlanetOptions" placeholder="Enter planet name"
                 autocomplete="off" />
 
               <div class="travel-swap-row">
-                <button type="button" id="travelSwapButton" class="ghost-button">Start/Ziel tauschen</button>
+                <button type="button" id="travelSwapButton" class="ghost-button">Swap origin / destination</button>
               </div>
 
-              <label class="field-label" for="travelTargetInput">Zielplanet</label>
-              <input type="text" id="travelTargetInput" list="travelPlanetOptions" placeholder="Planetenname eingeben"
+              <label class="field-label" for="travelTargetInput">Destination planet</label>
+              <input type="text" id="travelTargetInput" list="travelPlanetOptions" placeholder="Enter planet name"
                 autocomplete="off" />
 
-              <label class="field-label" for="travelHyperdriveInput">Hyperantrieb Klasse</label>
+              <label class="field-label" for="travelHyperdriveInput">Hyperdrive class</label>
               <input type="number" id="travelHyperdriveInput" min="0.5" max="10" step="0.1" value="1"
                 inputmode="decimal" />
 
-              <label class="field-label" for="travelFleetSelect">Flotte</label>
+              <label class="field-label" for="travelFleetSelect">Fleet</label>
               <select id="travelFleetSelect" autocomplete="off">
-                <option value="">Keine Flotte</option>
+                <option value="">No fleet</option>
               </select>
 
               <div class="travel-submit-row">
                 <button type="button" id="travelRunButton" class="accent-button">Start</button>
-                <button type="button" id="travelClearButton" class="ghost-button">Alles leeren</button>
+                <button type="button" id="travelClearButton" class="ghost-button">Clear all</button>
               </div>
             </div>
 
             <div id="travelSummary" class="travel-summary">
-              Start- und Zielplanet wählen und dann auf Start klicken, um die Route zu berechnen.
+              Select an origin and destination, then press Start to calculate the route.
             </div>
 
             <div id="travelResult" class="travel-result hidden">
               <div class="travel-stat-grid">
                 <div class="travel-stat">
-                  <span>Grid-Distanz</span>
+                  <span>Grid distance</span>
                   <strong id="travelGridDistance">0</strong>
                 </div>
                 <div class="travel-stat">
-                  <span>Reisezeit</span>
+                  <span>Travel time</span>
                   <strong id="travelTime">-</strong>
                 </div>
               </div>
 
               <div class="travel-meta-lines">
-                <div class="meta-line"><strong>Wegtyp:</strong> <span id="travelModeText">-</span></div>
-                <div class="meta-line"><strong>Flotte:</strong> <span id="travelFleetMeta">-</span></div>
+                <div class="meta-line"><strong>Route type:</strong> <span id="travelModeText">-</span></div>
+                <div class="meta-line"><strong>Fleet:</strong> <span id="travelFleetMeta">-</span></div>
                 <div class="meta-line"><strong>Route:</strong> <span id="travelRouteNames">-</span></div>
-                <div class="meta-line"><strong>Start/Ziel:</strong> <span id="travelEndpointGrids">-</span></div>
+                <div class="meta-line"><strong>Origin / destination:</strong> <span id="travelEndpointGrids">-</span></div>
               </div>
 
               <div class="travel-grid-sequence-wrap">
-                <div class="field-label compact">Grid-Folge</div>
+                <div class="field-label compact">Grid sequence</div>
                 <div id="travelGridSequence" class="travel-grid-sequence"></div>
               </div>
             </div>
@@ -306,31 +306,31 @@
         <section class="panel-card fleet-card collapsible-card desktop-floating-window" data-window-key="fleet" hidden>
           <div class="desktop-window-head">
             <div class="window-drag-handle window-drag-handle-inline" data-window-handle="fleet"
-              aria-label="Flottenfenster verschieben">
+              aria-label="Move fleet panel">
               <span class="window-drag-handle-bar" aria-hidden="true"></span>
             </div>
             <div class="window-controls">
               <button type="button" class="window-maximize" data-window-maximize="fleet"
-                aria-label="Flottenfenster maximieren" title="Maximieren"></button>
+                aria-label="Maximize fleet panel" title="Maximize"></button>
               <button type="button" class="window-close" data-window-close="fleet"
-                aria-label="Flottenfenster schließen">&times;</button>
+                aria-label="Close fleet panel">&times;</button>
             </div>
           </div>
           <div class="mobile-screen-head">
             <div class="mobile-screen-copy">
-              <span class="mobile-screen-eyebrow">Menü</span>
-              <span class="mobile-screen-title">Flotten</span>
+              <span class="mobile-screen-eyebrow">Menu</span>
+              <span class="mobile-screen-title">Fleets</span>
             </div>
             <button type="button" class="mobile-screen-close" data-mobile-close="menu"
-              aria-label="Mobile Ansicht schließen">
+              aria-label="Close mobile view">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>
           <button type="button" class="section-toggle" data-panel-toggle="fleet" aria-controls="fleetPanelBody"
             aria-expanded="true">
             <span class="section-toggle-main">
-              <span class="section-toggle-title">Flotten</span>
-              <span id="fleetSummaryChip" class="pill muted">0 Flotten</span>
+              <span class="section-toggle-title">Fleets</span>
+              <span id="fleetSummaryChip" class="pill muted">0 fleets</span>
             </span>
             <span class="section-toggle-arrow" aria-hidden="true"></span>
           </button>
@@ -339,16 +339,16 @@
             <div class="fleet-block fleet-account-row">
               <div class="fleet-account-head">
                 <span class="field-label">Account</span>
-                <span id="fleetAccountStatus" class="pill muted">Lokal</span>
+                <span id="fleetAccountStatus" class="pill muted">Local</span>
               </div>
               <div class="fleet-account-fields">
-                <input type="text" id="fleetUsernameInput" placeholder="Benutzername" autocomplete="username" />
-                <input type="password" id="fleetPasswordInput" placeholder="Passwort" autocomplete="current-password" />
+                <input type="text" id="fleetUsernameInput" placeholder="Username" autocomplete="username" />
+                <input type="password" id="fleetPasswordInput" placeholder="Password" autocomplete="current-password" />
               </div>
               <div class="fleet-actions">
-                <button type="button" id="fleetLoginButton" class="accent-button">Einloggen</button>
-                <button type="button" id="fleetRegisterButton" class="ghost-button">Registrieren</button>
-                <button type="button" id="fleetLogoutButton" class="ghost-button">Abmelden</button>
+                <button type="button" id="fleetLoginButton" class="accent-button">Sign in</button>
+                <button type="button" id="fleetRegisterButton" class="ghost-button">Register</button>
+                <button type="button" id="fleetLogoutButton" class="ghost-button">Sign out</button>
                 <button type="button" id="fleetSyncButton" class="ghost-button">Sync</button>
               </div>
               <div id="fleetAccountFeedback" class="small-copy"></div>
@@ -356,38 +356,38 @@
 
             <div id="fleetAdminBlock" class="fleet-block fleet-admin-block hidden">
               <div class="fleet-account-head">
-                <span class="field-label">Admin Zugriff</span>
-                <span id="fleetAdminStatus" class="pill muted">nicht geladen</span>
+                <span class="field-label">Admin access</span>
+                <span id="fleetAdminStatus" class="pill muted">not loaded</span>
               </div>
-              <select id="fleetAdminUserSelect" autocomplete="off" aria-label="Admin-Benutzer auswählen"></select>
+              <select id="fleetAdminUserSelect" autocomplete="off" aria-label="Select admin user"></select>
               <div class="fleet-actions">
-                <button type="button" id="fleetAdminLoadButton" class="ghost-button">Alle User laden</button>
-                <button type="button" id="fleetAdminExitButton" class="ghost-button">Eigene Ansicht</button>
+                <button type="button" id="fleetAdminLoadButton" class="ghost-button">Load all users</button>
+                <button type="button" id="fleetAdminExitButton" class="ghost-button">My view</button>
               </div>
               <div id="fleetAdminFeedback" class="small-copy"></div>
             </div>
 
             <div class="fleet-block fleet-profile-row">
-              <label class="field-label" for="fleetProfileSelect">Kommandoprofil</label>
+              <label class="field-label" for="fleetProfileSelect">Command profile</label>
               <select id="fleetProfileSelect" autocomplete="off"></select>
-              <input type="text" id="fleetProfileNameInput" placeholder="Kommandoname" autocomplete="off" />
+              <input type="text" id="fleetProfileNameInput" placeholder="Command name" autocomplete="off" />
               <div class="fleet-actions">
-                <button type="button" id="fleetProfileSaveButton" class="ghost-button">Profil speichern</button>
-                <button type="button" id="fleetProfileCreateButton" class="ghost-button">Neues Profil</button>
+                <button type="button" id="fleetProfileSaveButton" class="ghost-button">Save profile</button>
+                <button type="button" id="fleetProfileCreateButton" class="ghost-button">New profile</button>
               </div>
             </div>
 
-            <div class="fleet-stat-grid" aria-label="Flottenuebersicht">
+            <div class="fleet-stat-grid" aria-label="Fleet overview">
               <div class="fleet-stat">
-                <span>Flotten</span>
+                <span>Fleets</span>
                 <strong id="fleetCountStat">0</strong>
               </div>
               <div class="fleet-stat">
-                <span>Schiffe</span>
+                <span>Ships</span>
                 <strong id="fleetShipCountStat">0</strong>
               </div>
               <div class="fleet-stat">
-                <span>Katalog</span>
+                <span>Catalog</span>
                 <strong id="fleetCatalogCountStat">0</strong>
               </div>
             </div>
@@ -396,30 +396,30 @@
             <div class="fleet-block">
               <div class="fleet-form-grid">
                 <label class="field-label" for="fleetNameInput">Name</label>
-                <input type="text" id="fleetNameInput" placeholder="z.B. 7. Sektorflotte" autocomplete="off" />
+                <input type="text" id="fleetNameInput" placeholder="e.g. 7th Sector Fleet" autocomplete="off" />
 
-                <label class="field-label" for="fleetFactionInput">Fraktion</label>
+                <label class="field-label" for="fleetFactionInput">Faction</label>
                 <select id="fleetFactionInput" autocomplete="off">
-                  <option value="republic">Republik</option>
-                  <option value="separatist">KUS</option>
+                  <option value="republic">Republic</option>
+                  <option value="separatist">CIS</option>
                 </select>
               </div>
               <div class="fleet-actions">
-                <button type="button" id="fleetSaveButton" class="accent-button">Flotte erstellen</button>
-                <button type="button" id="fleetNewButton" class="ghost-button">Neu</button>
-                <button type="button" id="fleetDeleteButton" class="danger-button">Loeschen</button>
+                <button type="button" id="fleetSaveButton" class="accent-button">Create fleet</button>
+                <button type="button" id="fleetNewButton" class="ghost-button">New</button>
+                <button type="button" id="fleetDeleteButton" class="danger-button">Delete</button>
               </div>
             </div>
 
             <div class="fleet-layout">
               <div class="fleet-column">
-                <div class="field-label compact">Deine Flotten</div>
+                <div class="field-label compact">Your fleets</div>
                 <div id="fleetList" class="fleet-list"></div>
               </div>
 
               <div class="fleet-column fleet-active">
                 <div id="fleetEmptyState" class="detail-empty">
-                  Erstelle eine Flotte oder waehle eine vorhandene aus.
+                  Create a fleet or select an existing one.
                 </div>
                 <div id="fleetActiveBody" class="fleet-active-body hidden">
                   <div class="fleet-active-head">
@@ -431,18 +431,18 @@
                   </div>
 
                   <div class="fleet-ship-picker">
-                    <label class="field-label" for="fleetShipSearchInput">Schiff hinzufuegen</label>
+                    <label class="field-label" for="fleetShipSearchInput">Add ship</label>
                     <input type="text" id="fleetShipSearchInput" list="fleetShipOptions"
-                      placeholder="Schiffsklasse suchen" autocomplete="off" />
+                      placeholder="Search ship class" autocomplete="off" />
                     <div class="fleet-ship-controls">
-                      <select id="fleetShipFactionFilter" autocomplete="off" aria-label="Schiffe nach Fraktion filtern">
-                        <option value="all">Alle</option>
-                        <option value="republic">Republik</option>
-                        <option value="separatist">KUS</option>
+                      <select id="fleetShipFactionFilter" autocomplete="off" aria-label="Filter ships by faction">
+                        <option value="all">All</option>
+                        <option value="republic">Republic</option>
+                        <option value="separatist">CIS</option>
                       </select>
-                      <label class="field-label sr-only" for="fleetShipQuantityInput">Anzahl einzelner Schiffe</label>
+                      <label class="field-label sr-only" for="fleetShipQuantityInput">Number of ships</label>
                       <input type="number" id="fleetShipQuantityInput" min="1" step="1" value="1" inputmode="numeric" />
-                      <button type="button" id="fleetShipAddButton" class="accent-button">Hinzufuegen</button>
+                      <button type="button" id="fleetShipAddButton" class="accent-button">Add</button>
                     </div>
                     <div id="fleetShipCatalogCount" class="small-copy"></div>
                   </div>
@@ -458,23 +458,23 @@
         <section class="panel-card news-card collapsible-card desktop-floating-window" data-window-key="news">
           <div class="desktop-window-head">
             <div class="window-drag-handle window-drag-handle-inline" data-window-handle="news"
-              aria-label="Newsfenster verschieben">
+              aria-label="Move news panel">
               <span class="window-drag-handle-bar" aria-hidden="true"></span>
             </div>
             <div class="window-controls">
               <button type="button" class="window-maximize" data-window-maximize="news"
-                aria-label="Newsfenster maximieren" title="Maximieren"></button>
+                aria-label="Maximize news panel" title="Maximize"></button>
               <button type="button" class="window-close" data-window-close="news"
-                aria-label="Newsfenster schließen">&times;</button>
+                aria-label="Close news panel">&times;</button>
             </div>
           </div>
           <div class="mobile-screen-head">
             <div class="mobile-screen-copy">
-              <span class="mobile-screen-eyebrow">Menü</span>
+              <span class="mobile-screen-eyebrow">Menu</span>
               <span class="mobile-screen-title">News</span>
             </div>
             <button type="button" class="mobile-screen-close" data-mobile-close="menu"
-              aria-label="Mobile Ansicht schließen">
+              aria-label="Close mobile view">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>
@@ -482,7 +482,7 @@
             aria-expanded="true">
             <span class="section-toggle-main">
               <span class="section-toggle-title">News</span>
-              <span id="newsSummaryChip" class="pill muted">0 Meldungen</span>
+                <span id="newsSummaryChip" class="pill muted">0 updates</span>
             </span>
             <span class="section-toggle-arrow" aria-hidden="true"></span>
           </button>
@@ -492,16 +492,16 @@
 
             <div id="newsAdminBlock" class="news-admin-block hidden">
               <div class="fleet-account-head">
-                <span class="field-label">Admin Ankuendigung</span>
-                <span id="newsAdminStatus" class="pill muted">bereit</span>
+                <span class="field-label">Admin announcement</span>
+                <span id="newsAdminStatus" class="pill muted">ready</span>
               </div>
-              <input type="text" id="newsTitleInput" placeholder="Titel der Ankuendigung" autocomplete="off" />
-              <textarea id="newsBodyInput" placeholder="Text für den News-Channel"></textarea>
-              <input type="text" id="newsImageUrlInput" placeholder="Bild-URL oder Upload nutzen" autocomplete="off" />
+              <input type="text" id="newsTitleInput" placeholder="Announcement title" autocomplete="off" />
+              <textarea id="newsBodyInput" placeholder="News channel text"></textarea>
+              <input type="text" id="newsImageUrlInput" placeholder="Image URL or upload" autocomplete="off" />
               <div class="fleet-actions">
-                <label class="file-pick news-file-pick" for="newsImageFileInput">Bild hochladen</label>
+                <label class="file-pick news-file-pick" for="newsImageFileInput">Upload image</label>
                 <input type="file" id="newsImageFileInput" accept="image/*" />
-                <button type="button" id="newsPublishButton" class="accent-button">Ankuendigen</button>
+                <button type="button" id="newsPublishButton" class="accent-button">Publish</button>
               </div>
               <div id="newsAdminFeedback" class="small-copy"></div>
             </div>
@@ -514,36 +514,36 @@
           data-window-key="planetDetail">
           <div class="desktop-window-head">
             <div class="window-drag-handle window-drag-handle-inline" data-window-handle="planetDetail"
-              aria-label="Planetenfenster verschieben">
+              aria-label="Move planet panel">
               <span class="window-drag-handle-bar" aria-hidden="true"></span>
             </div>
             <div class="window-controls">
               <button type="button" class="window-maximize" data-window-maximize="planetDetail"
-                aria-label="Planetenfenster maximieren" title="Maximieren"></button>
+                aria-label="Maximize planet panel" title="Maximize"></button>
               <button type="button" class="window-close" data-window-close="planetDetail"
-                aria-label="Planetenfenster schließen">&times;</button>
+                aria-label="Close planet panel">&times;</button>
             </div>
           </div>
           <div class="mobile-screen-head">
             <div class="mobile-screen-copy">
-              <span class="mobile-screen-eyebrow">Menü</span>
-              <span class="mobile-screen-title">Planeteninfos</span>
+              <span class="mobile-screen-eyebrow">Menu</span>
+              <span class="mobile-screen-title">Planet info</span>
             </div>
             <button type="button" class="mobile-screen-close" data-mobile-close="menu"
-              aria-label="Mobile Ansicht schließen">
+              aria-label="Close mobile view">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>
           <div class="section-header with-clear">
             <button type="button" id="planetDetailClearButton" class="section-clear hidden"
-              aria-label="Planeten-Fraktion loeschen">
+              aria-label="Clear planet faction">
               ×
             </button>
             <button type="button" class="section-toggle" data-panel-toggle="planetDetail"
               aria-controls="planetDetailPanelBody" aria-expanded="true">
               <span class="section-toggle-main">
-                <span class="section-toggle-title">Planeten-Info</span>
-                <span id="planetDetailKind" class="pill muted">leer</span>
+                <span class="section-toggle-title">Planet Information</span>
+                <span id="planetDetailKind" class="pill muted">empty</span>
               </span>
               <span class="section-toggle-arrow" aria-hidden="true"></span>
             </button>
@@ -551,16 +551,16 @@
 
           <div id="planetDetailPanelBody" class="panel-body">
             <div id="planetDetailEmpty" class="detail-empty">
-              Einen Planeten oder eine Hyperraumroute auf der Karte oder in der Liste auswählen.
+              Select a planet or hyperspace route on the map or from the list.
             </div>
             <div id="planetDetailBody" class="detail-body hidden">
               <div id="planetDetailMedia" class="detail-media hidden">
                 <div class="detail-media-card">
-                  <div class="detail-media-title">Orbit-Ansicht</div>
+                  <div class="detail-media-title">Orbit view</div>
                   <div id="planetDetailOrbitSlot" class="detail-media-slot"></div>
                 </div>
                 <div class="detail-media-card">
-                  <div class="detail-media-title">Planetenkarte</div>
+                  <div class="detail-media-title">Planet map</div>
                   <div id="planetDetailMapSlot" class="detail-media-slot"></div>
                 </div>
               </div>
@@ -571,12 +571,12 @@
                 <div class="detail-desc" id="planetDetailDesc"></div>
               </div>
               <div id="planetDetailActions" class="detail-actions hidden">
-                <button type="button" id="planetDetailSetTravelStartButton" class="ghost-button">Als Start</button>
-                <button type="button" id="planetDetailSetTravelTargetButton" class="ghost-button">Als Ziel</button>
+                <button type="button" id="planetDetailSetTravelStartButton" class="ghost-button">Set as origin</button>
+                <button type="button" id="planetDetailSetTravelTargetButton" class="ghost-button">Set as destination</button>
               </div>
               <dl id="planetDetailFacts" class="detail-facts">
                 <div>
-                  <dt id="planetDetailFactionLabel">Fraktion</dt>
+                  <dt id="planetDetailFactionLabel">Faction</dt>
                   <dd id="planetDetailFaction"></dd>
                 </div>
                 <div>
@@ -584,15 +584,15 @@
                   <dd id="planetDetailPosition"></dd>
                 </div>
                 <div>
-                  <dt id="planetDetailClimateLabel">Klima &amp; Terrain</dt>
+                  <dt id="planetDetailClimateLabel">Climate &amp; terrain</dt>
                   <dd id="planetDetailClimate"></dd>
                 </div>
                 <div>
-                  <dt id="planetDetailSpeciesLabel">Spezies &amp; Bevoelkerung</dt>
+                  <dt id="planetDetailSpeciesLabel">Species &amp; population</dt>
                   <dd id="planetDetailSpecies"></dd>
                 </div>
                 <div>
-                  <dt id="planetDetailSourceLabel">Quelle</dt>
+                  <dt id="planetDetailSourceLabel">Source</dt>
                   <dd id="planetDetailSource"></dd>
                 </div>
                 <div>
@@ -613,92 +613,92 @@
           data-window-key="mapTools">
           <div class="desktop-window-head">
             <div class="window-drag-handle window-drag-handle-inline" data-window-handle="mapTools"
-              aria-label="Filterfenster verschieben">
+              aria-label="Move filters panel">
               <span class="window-drag-handle-bar" aria-hidden="true"></span>
             </div>
             <div class="window-controls">
               <button type="button" class="window-maximize" data-window-maximize="mapTools"
-                aria-label="Filterfenster maximieren" title="Maximieren"></button>
+                aria-label="Maximize filters panel" title="Maximize"></button>
               <button type="button" class="window-close" data-window-close="mapTools"
-                aria-label="Filterfenster schließen">&times;</button>
+                aria-label="Close filters">&times;</button>
             </div>
           </div>
           <div class="mobile-screen-head">
             <div class="mobile-screen-copy">
-              <span class="mobile-screen-eyebrow">Menü</span>
-              <span class="mobile-screen-title">Filter</span>
+              <span class="mobile-screen-eyebrow">Menu</span>
+              <span class="mobile-screen-title">Filters</span>
             </div>
             <button type="button" class="mobile-screen-close" data-mobile-close="menu"
-              aria-label="Mobile Ansicht schließen">
+              aria-label="Close mobile view">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>
           <button type="button" class="section-toggle" data-panel-toggle="mapTools" aria-controls="mapToolsPanelBody"
             aria-expanded="true">
             <span class="section-toggle-main">
-              <span class="section-toggle-title" id="mapToolsTitle">Filter &amp; Legende</span>
-              <span id="mapToolsSummaryChip" class="pill muted">Alle sichtbar</span>
+              <span class="section-toggle-title" id="mapToolsTitle">Filters &amp; Legend</span>
+              <span id="mapToolsSummaryChip" class="pill muted">All visible</span>
             </span>
             <span class="section-toggle-arrow" aria-hidden="true"></span>
           </button>
 
           <div id="mapToolsPanelBody" class="panel-body">
             <div class="viewer-tools-intro">
-              Fraktionen, Hyperraumrouten und Planeten mit Profil koennen hier direkt ein- oder ausgeblendet werden.
+              Factions, hyperspace routes, and profiled planets can be shown or hidden here.
             </div>
             <div class="viewer-tools-actions">
               <button type="button" id="factionTerritoryEditorButton" class="accent-button hidden" aria-haspopup="dialog">
-                Fraktionsgebiete bearbeiten
+                Edit faction territories
               </button>
             </div>
 
-            <div class="filter-toolbar" role="group" aria-label="Kartenfilter">
-              <button type="button" class="filter-chip" data-filter-key="republic" aria-pressed="true">Republik</button>
+            <div class="filter-toolbar" role="group" aria-label="Map filters">
+              <button type="button" class="filter-chip" data-filter-key="republic" aria-pressed="true">Republic</button>
               <button type="button" class="filter-chip" data-filter-key="separatist"
-                aria-pressed="true">Separatisten</button>
+                aria-pressed="true">Separatists</button>
               <button type="button" class="filter-chip filter-chip-hidden" data-filter-key="blacksun"
                 aria-pressed="true">Black Sun</button>
               <button type="button" class="filter-chip filter-chip-hidden" data-filter-key="hutt"
-                aria-pressed="true">Hutten</button>
+                aria-pressed="true">Hutts</button>
               <button type="button" class="filter-chip filter-chip-hidden" data-filter-key="pyke"
                 aria-pressed="true">Pyke</button>
               <button type="button" class="filter-chip filter-chip-hidden" data-filter-key="ohnaka"
                 aria-pressed="true">Hondo Ohnaka</button>
-              <button type="button" class="filter-chip" data-filter-key="routes" aria-pressed="true">Routen</button>
-              <button type="button" class="filter-chip" data-filter-key="profiledOnly" aria-pressed="false">Nur mit
-                Profil</button>
+              <button type="button" class="filter-chip" data-filter-key="routes" aria-pressed="true">Routes</button>
+              <button type="button" class="filter-chip" data-filter-key="profiledOnly" aria-pressed="false">Profiled
+                only</button>
             </div>
 
-            <div class="legend-grid" aria-label="Kartenlegende">
+            <div class="legend-grid" aria-label="Map legend">
               <article class="legend-item">
                 <span class="legend-swatch planet" aria-hidden="true"></span>
                 <div class="legend-copy">
                   <strong>Planet</strong>
-                  <span>Kalibrierter Kartenpunkt mit Planetendetails.</span>
+                  <span>Calibrated map point with planet details.</span>
                 </div>
               </article>
 
               <article class="legend-item">
                 <span class="legend-swatch republic" aria-hidden="true"></span>
                 <div class="legend-copy">
-                  <strong>Republik</strong>
-                  <span>Banner der Republik; waehlt die Fraktion ueber den aeusseren Kreis.</span>
+                  <strong>Republic</strong>
+                  <span>Republic banner; select the faction from the outer ring.</span>
                 </div>
               </article>
 
               <article class="legend-item">
                 <span class="legend-swatch separatist" aria-hidden="true"></span>
                 <div class="legend-copy">
-                  <strong>Separatisten</strong>
-                  <span>Banner der KUS; waehlt die Fraktion ueber die aeussere Hexagon-Kante.</span>
+                  <strong>Separatists</strong>
+                  <span>CIS banner; select the faction from the outer hexagonal edge.</span>
                 </div>
               </article>
 
               <article class="legend-item">
                 <span class="legend-swatch route" aria-hidden="true"></span>
                 <div class="legend-copy">
-                  <strong>Hyperraumroute</strong>
-                  <span>Direkt klickbare Route mit eigenem Infofenster.</span>
+                  <strong>Hyperspace route</strong>
+                  <span>Directly selectable route with its own information panel.</span>
                 </div>
               </article>
 
@@ -706,14 +706,14 @@
                 <span class="legend-swatch selection" aria-hidden="true"></span>
                 <div class="legend-copy">
                   <strong>Fraktion</strong>
-                  <span>Aktive Fraktion wird auf der Karte mit Ring und Label markiert.</span>
+                  <span>The active faction is marked on the map with a ring and label.</span>
                 </div>
               </article>
 
             </div>
 
             <div class="viewer-tools-note">
-              Tipp: Die Suche oben respektiert die aktiven Filter und zeigt Planeten, Fraktionen und Routen.
+              Tip: The search above respects active filters and shows planets, factions, and routes.
             </div>
           </div>
         </section>
@@ -726,21 +726,21 @@
             <div class="three-transition-vignette" aria-hidden="true"></div>
           </div>
           <div id="threeViewerHint" class="three-viewer-hint hidden">
-            3D-Modus: Ziehen dreht die Galaxie, Mausrad zoomt zur Mausposition, Klick waehlt Planeten, Fraktionen und
-            Routen.
+            3D mode: Drag to rotate the galaxy, use the mouse wheel to zoom at the pointer, and click planets,
+            factions, or routes to select them.
           </div>
           <div id="threeHoverLabel" class="three-hover-label hidden" aria-hidden="true"></div>
           <div id="threeRimHud" class="three-rim-hud hidden" aria-hidden="true"></div>
           <div id="threeTravelFlash" class="three-travel-flash hidden" aria-hidden="true"></div>
           <div id="threeNavHud" class="three-nav-hud hidden" aria-live="polite"></div>
           <div id="threeJumpHud" class="three-jump-hud hidden"></div>
-          <div id="threeNavArrows" class="three-nav-arrows hidden" aria-label="Naechste Planeten">
+          <div id="threeNavArrows" class="three-nav-arrows hidden" aria-label="Adjacent planets">
             <button type="button" id="threePrevPlanetButton" class="three-nav-arrow is-left"
-              aria-label="Vorheriger Planet">
+              aria-label="Previous planet">
               <span aria-hidden="true">←</span>
             </button>
             <button type="button" id="threeNextPlanetButton" class="three-nav-arrow is-right"
-              aria-label="Naechster Planet">
+              aria-label="Next planet">
               <span aria-hidden="true">→</span>
             </button>
           </div>
@@ -749,12 +749,12 @@
             <div id="threeOrbitSubtitle" class="three-orbit-subtitle"></div>
           </div>
           <div id="threeOrbitCompass" class="three-orbit-compass hidden" aria-hidden="true"></div>
-          <div class="mobile-floating-controls" aria-label="Mobile Steuerung">
-            <button type="button" id="mobileTravelButton" class="mobile-travel-toggle" aria-label="Reiserechner">
+          <div class="mobile-floating-controls" aria-label="Mobile controls">
+            <button type="button" id="mobileTravelButton" class="mobile-travel-toggle" aria-label="Travel calculator">
               <span class="mobile-travel-ship" aria-hidden="true"></span>
             </button>
           </div>
-          <div class="statusbar" id="statusBar" aria-live="polite">Galaxie wird vorbereitet...</div>
+          <div class="statusbar" id="statusBar" aria-live="polite">Preparing galaxy...</div>
         </div>
       </section>
 
@@ -763,42 +763,42 @@
           data-window-key="detail">
           <div class="desktop-window-head">
             <div class="window-drag-handle window-drag-handle-inline" data-window-handle="detail"
-              aria-label="Fraktionsfenster verschieben">
+              aria-label="Move faction panel">
               <span class="window-drag-handle-bar" aria-hidden="true"></span>
             </div>
             <div class="window-controls">
               <button type="button" class="window-maximize" data-window-maximize="detail"
-                aria-label="Fraktionsfenster maximieren" title="Maximieren"></button>
+                aria-label="Maximize faction panel" title="Maximize"></button>
               <button type="button" class="window-close" data-window-close="detail"
-                aria-label="Fraktionsfenster schließen">&times;</button>
+                aria-label="Close faction panel">&times;</button>
             </div>
           </div>
           <div class="mobile-screen-head">
             <div class="mobile-screen-copy">
-              <span class="mobile-screen-eyebrow">Menü</span>
-              <span class="mobile-screen-title">Fraktionsinfos</span>
+              <span class="mobile-screen-eyebrow">Menu</span>
+              <span class="mobile-screen-title">Faction info</span>
             </div>
             <button type="button" class="mobile-screen-close" data-mobile-close="menu"
-              aria-label="Mobile Ansicht schließen">
+              aria-label="Close mobile view">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>
           <div class="section-header with-clear">
-            <button type="button" id="detailClearButton" class="section-clear hidden" aria-label="Fraktion loeschen">
+            <button type="button" id="detailClearButton" class="section-clear hidden" aria-label="Clear faction">
               ×
             </button>
             <button type="button" class="section-toggle" data-panel-toggle="detail" aria-controls="detailPanelBody"
               aria-expanded="true">
               <span class="section-toggle-main">
-                <span class="section-toggle-title">Fraktion</span>
-                <span id="detailKind" class="pill muted">leer</span>
+                <span class="section-toggle-title">Faction</span>
+                <span id="detailKind" class="pill muted">empty</span>
               </span>
               <span class="section-toggle-arrow" aria-hidden="true"></span>
             </button>
           </div>
           <div id="detailPanelBody" class="panel-body">
             <div id="detailEmpty" class="detail-empty">
-              Ein Fraktionsbanner auf der Karte auswählen.
+              Select a faction banner on the map.
             </div>
             <div id="detailBody" class="detail-body hidden">
               <div class="detail-grid" id="detailGrid"></div>
@@ -807,21 +807,21 @@
               <div class="detail-desc" id="detailDesc"></div>
               <div id="detailMedia" class="detail-media hidden">
                 <div class="detail-media-card">
-                  <div class="detail-media-title">Orbit-Ansicht</div>
+                  <div class="detail-media-title">Orbit view</div>
                   <div id="detailOrbitSlot" class="detail-media-slot"></div>
                 </div>
                 <div class="detail-media-card">
-                  <div class="detail-media-title">Planetenkarte</div>
+                  <div class="detail-media-title">Planet map</div>
                   <div id="detailMapSlot" class="detail-media-slot"></div>
                 </div>
               </div>
               <div id="detailActions" class="detail-actions hidden">
-                <button type="button" id="detailSetTravelStartButton" class="ghost-button">Als Start</button>
-                <button type="button" id="detailSetTravelTargetButton" class="ghost-button">Als Ziel</button>
+                <button type="button" id="detailSetTravelStartButton" class="ghost-button">Set as origin</button>
+                <button type="button" id="detailSetTravelTargetButton" class="ghost-button">Set as destination</button>
               </div>
               <dl class="detail-facts">
                 <div>
-                  <dt id="detailFactionLabel">Fraktion</dt>
+                  <dt id="detailFactionLabel">Faction</dt>
                   <dd id="detailFaction"></dd>
                 </div>
                 <div>
@@ -829,15 +829,15 @@
                   <dd id="detailPosition"></dd>
                 </div>
                 <div>
-                  <dt id="detailClimateLabel">Klima &amp; Terrain</dt>
+                  <dt id="detailClimateLabel">Climate &amp; terrain</dt>
                   <dd id="detailClimate"></dd>
                 </div>
                 <div>
-                  <dt id="detailSpeciesLabel">Spezies &amp; Bevoelkerung</dt>
+                  <dt id="detailSpeciesLabel">Species &amp; population</dt>
                   <dd id="detailSpecies"></dd>
                 </div>
                 <div>
-                  <dt id="detailSourceLabel">Quelle</dt>
+                  <dt id="detailSourceLabel">Source</dt>
                   <dd id="detailSource"></dd>
                 </div>
                 <div>
@@ -853,25 +853,25 @@
     </section>
   </main>
 
-  <div id="mobileMenuSheet" class="mobile-menu-sheet" aria-label="Mobiles Menü">
+  <div id="mobileMenuSheet" class="mobile-menu-sheet" aria-label="Mobile menu">
     <button type="button" id="mobileMenuHandle" class="mobile-menu-handle"
-      aria-label="Mobiles Menü öffnen oder schließen">
+      aria-label="Open or close mobile menu">
       <span class="mobile-menu-grip" aria-hidden="true"></span>
-      <span class="mobile-menu-label">Menü</span>
-      <span class="mobile-menu-hint">Nach oben wischen</span>
+      <span class="mobile-menu-label">Menu</span>
+      <span class="mobile-menu-hint">Swipe up</span>
     </button>
-    <div class="mobile-menu-grid" role="group" aria-label="Mobile Optionen">
+    <div class="mobile-menu-grid" role="group" aria-label="Mobile options">
       <button type="button" class="mobile-menu-tile" data-mobile-open="filters">
         <svg class="menu-icon" aria-hidden="true">
           <use href="#icon-filter"></use>
         </svg>
-        <span class="menu-label">Filter</span>
+        <span class="menu-label">Filters</span>
       </button>
       <button type="button" class="mobile-menu-tile" data-mobile-open="travel">
         <svg class="menu-icon" aria-hidden="true">
           <use href="#icon-route"></use>
         </svg>
-        <span class="menu-label">Hyperraum</span>
+        <span class="menu-label">Hyperspace</span>
       </button>
       <button type="button" class="mobile-menu-tile has-badge" data-mobile-open="news">
         <svg class="menu-icon" aria-hidden="true">
@@ -884,13 +884,13 @@
         <svg class="menu-icon" aria-hidden="true">
           <use href="#icon-planet"></use>
         </svg>
-        <span class="menu-label">Planeteninfos</span>
+        <span class="menu-label">Planet info</span>
       </button>
       <button type="button" class="mobile-menu-tile" data-mobile-open="detail">
         <svg class="menu-icon" aria-hidden="true">
           <use href="#icon-faction"></use>
         </svg>
-        <span class="menu-label">Fraktionsinfos</span>
+        <span class="menu-label">Faction info</span>
       </button>
     </div>
   </div>
@@ -905,9 +905,9 @@
   <script defer src="three-loader.js"></script>
   <script defer src="config.js"></script>
   <script defer src="planets.js"></script>
-  <script defer src="admin.js?v=admin-button-2"></script>
-  <script defer src="script.js?v=territory-layout-12"></script>
-  <script defer src="faction-territory-editor.js?v=3"></script>
+  <script defer src="admin.js?v=english-ui-1"></script>
+  <script defer src="script.js?v=english-ui-1"></script>
+  <script defer src="faction-territory-editor.js?v=english-ui-1"></script>
   <script defer src="planet-map-system.js?v=readonly-map-access-3"></script>
 </body>
 

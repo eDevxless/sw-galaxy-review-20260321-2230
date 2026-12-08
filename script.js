@@ -260,7 +260,7 @@ const SECTOR_ARMY_STATUS_META = {
     glow: "rgba(255, 70, 103, 0.28)",
   },
   contested: {
-    label: "Umkämpft",
+    label: "Contested",
     fill: "rgba(197, 121, 255, 0.14)",
     stroke: "rgba(246, 194, 102, 0.84)",
     glow: "rgba(231, 165, 71, 0.3)",
@@ -468,7 +468,7 @@ const VIEW_HELP_TEXT = {
   "2d":
     "Mausrad zoomt, Ziehen verschiebt die Karte, Punkte, Fraktionsbanner und Hyperraumrouten lassen sich per Klick oder Tap direkt auswaehlen.",
   "3d":
-    "3D-Modus: Ziehen dreht die Galaxie, Mausrad zoomt zur Mausposition, Hover zeigt Planetennamen, Klick oeffnet den Orbit.",
+    "3D mode: Drag to rotate the galaxy, use the mouse wheel to zoom at the pointer, hover for planet names, and click to open an orbit.",
 };
 const THREE_VIEW_TRANSITION_PROGRESS_LOCK = 0.94;
 const THREE_VIEW_TRANSITION_MIN_MS = 2600;
@@ -4832,7 +4832,7 @@ function loadThreeModuleIfNeeded() {
 }
 
 function landingIntroPromptVerb() {
-  return "lädt";
+  return "loading";
 }
 
 function renderLandingIntroCopy() {
@@ -4843,7 +4843,7 @@ function renderLandingIntroCopy() {
   if (landingPromptHint) {
     landingPromptHint.textContent = state.intro.dataReady
       ? "um die Sternenkarte freizulegen"
-      : "Galaxie wird vorbereitet";
+      : "Preparing galaxy";
   }
 }
 
@@ -5200,7 +5200,7 @@ function scheduleThreeTransitionSceneDataCommit() {
     syncThreeInteractionState(true);
     renderAll();
     startThreeAnimation();
-    setStatus("3D-Karte bereit. Ziehen dreht die Galaxie, Mausrad zoomt zur Mausposition.");
+    setStatus("3D map ready. Drag to rotate the galaxy and use the mouse wheel to zoom at the pointer.");
   }, 70);
 }
 
@@ -5290,7 +5290,7 @@ async function beginThreeViewTransition() {
       if (readyElapsed < THREE_VIEW_TRANSITION_READY_HOLD_MS) {
         await waitMs(THREE_VIEW_TRANSITION_READY_HOLD_MS - readyElapsed);
       }
-      setStatus("3D-Karte bereit. Ziehen dreht die Galaxie, Mausrad zoomt zur Mausposition.");
+      setStatus("3D map ready. Drag to rotate the galaxy and use the mouse wheel to zoom at the pointer.");
       completeThreeViewTransition(true);
       return true;
     } catch (_error) {
@@ -5374,7 +5374,7 @@ function renderDesktopWindowVisibility() {
     const active = desktopMode && state.desktopWindowMaximized[key] === true;
     button.setAttribute("aria-pressed", active ? "true" : "false");
     button.setAttribute("aria-label", active ? "Fenster wiederherstellen" : "Fenster maximieren");
-    button.title = active ? "Wiederherstellen" : "Maximieren";
+    button.title = active ? "Restore" : "Maximize";
   });
 }
 
@@ -5812,7 +5812,7 @@ function updateResponsiveMode() {
 
 function renderMapToolsTitle() {
   if (!mapToolsTitle) return;
-  mapToolsTitle.textContent = state.isMobileView ? "Filter" : "Filter & Legende";
+  mapToolsTitle.textContent = state.isMobileView ? "Filters" : "Filters & Legend";
 }
 
 function renderMobileTravelButton() {
@@ -5834,7 +5834,7 @@ function renderMobileTravelButton() {
   mobileTravelButton.setAttribute("aria-disabled", disabled ? "true" : "false");
   mobileTravelButton.setAttribute(
     "aria-label",
-    disabled ? "Reiseoption im mobilen 3D-Modus vorerst deaktiviert" : "Reiserechner"
+    disabled ? "Travel is currently disabled in mobile 3D mode" : "Travel Calculator"
   );
   if (disabled && state.mobilePanel === "travel") {
     setMobilePanel(null);
@@ -8122,7 +8122,7 @@ function buildDirectTravelResult(startItem, targetItem, reason) {
     status: "ok",
     mode: "direct",
     modeLabel: "Direkte Gridlinie",
-    summaryMessage: reason || "Keine passende Hyperraumroute gefunden, daher direkte Gridlinie verwendet.",
+    summaryMessage: reason || "No matching hyperspace route found; using a direct grid line instead.",
     routeNames: [],
     routeText: reason || "Direkte Verbindung",
     endpointText: `${startGrid} -> ${targetGrid}`,
@@ -8138,7 +8138,7 @@ function computeTravelResult() {
       status: "info",
       mode: "grid",
       modeLabel: "Grid",
-      summaryMessage: "Karte wird noch initialisiert.",
+      summaryMessage: "The map is still initializing.",
     };
   }
 
@@ -8153,7 +8153,7 @@ function computeTravelResult() {
       status: "error",
       mode: "grid",
       modeLabel: "Grid",
-      summaryMessage: `Startplanet "${startText}" wurde nicht gefunden.`,
+      summaryMessage: `Origin planet "${startText}" was not found.`,
     };
   }
   if (targetText && !targetItem) {
@@ -8161,7 +8161,7 @@ function computeTravelResult() {
       status: "error",
       mode: "grid",
       modeLabel: "Grid",
-      summaryMessage: `Zielplanet "${targetText}" wurde nicht gefunden.`,
+      summaryMessage: `Destination planet "${targetText}" was not found.`,
     };
   }
   if (!startItem || !targetItem) {
@@ -8169,7 +8169,7 @@ function computeTravelResult() {
       status: "info",
       mode: "grid",
       modeLabel: "Grid",
-      summaryMessage: "Start- und Zielplanet waehlen, um die Reise zu berechnen.",
+      summaryMessage: "Select an origin and destination to calculate the journey.",
     };
   }
 
@@ -8191,7 +8191,7 @@ function computeTravelResult() {
       result = buildDirectTravelResult(
         startItem,
         targetItem,
-        "Keine verbundene Hyperraumroute gefunden, daher direkte Gridlinie verwendet."
+        "No connected hyperspace route found; using a direct grid line instead."
       );
     }
   }
@@ -8516,7 +8516,7 @@ function sourceLabel(item) {
   if (item.kind === "saved" && item.approximate) return "Fraktionsdaten";
   if (item.kind === "saved") return "Kalibrierte Daten";
   if (item.kind === "review") return "Review-Daten";
-  return "Planetendaten";
+  return "Planet data";
 }
 
 function detailSourceText(item) {
@@ -8566,7 +8566,7 @@ function mergePlanetRecord(base, overrides = {}) {
   merged.nameKey = normalizeNameKey(merged.name);
   merged.region = merged.region || base?.region || "Unknown";
   merged.terrain = merged.terrain || base?.terrain || "Unbekannt";
-  merged.desc = merged.desc || base?.desc || "Keine Beschreibung vorhanden.";
+  merged.desc = merged.desc || base?.desc || "No description available.";
   merged.kind = merged.kind || "known";
   merged.decision = merged.decision || (merged.kind === "review" ? "review" : "saved");
   return applyPlanetEnrichments(merged);
@@ -10509,7 +10509,7 @@ function renderContextList() {
   contextCount.textContent = `${items.length}`;
 
   if (!items.length) {
-    contextList.innerHTML = '<li class="empty-state">Keine Planeten im aktuellen Umfeld gefunden.</li>';
+    contextList.innerHTML = '<li class="empty-state">No planets found in the current vicinity.</li>';
     return;
   }
 
@@ -10583,7 +10583,7 @@ function clearTravelPlanner() {
   state.travelResult = null;
   renderAll();
   persistSession();
-  setStatus("Reiserechner zurueckgesetzt.");
+  setStatus("Travel calculator reset.");
 }
 
 function fleetShipOptionLabel(ship) {
@@ -10803,7 +10803,7 @@ function renderTravelFleetSelect() {
     state.travelFleetId = "";
   }
   travelFleetSelect.innerHTML = [
-    '<option value="">Keine Flotte</option>',
+    '<option value="">No fleet</option>',
     ...fleets.map(
       (fleet) =>
         `<option value="${escapeHtml(fleet.id)}">${escapeHtml(fleet.name)} (${formatFleetNumber(
@@ -10882,7 +10882,7 @@ function renderFleetPanel() {
           )} Flotten / ${formatFleetNumber(stats.ships || 0)} Schiffe</option>`;
         })
         .join("")
-      : '<option value="">Keine User geladen</option>';
+      : '<option value="">No users loaded</option>';
     if (document.activeElement !== fleetAdminUserSelect) {
       fleetAdminUserSelect.value = state.fleetAdminUserId || "";
     }
@@ -11149,7 +11149,7 @@ async function uploadNewsImageFile() {
     const dataUrl = await new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(reader.error || new Error("Bild konnte nicht gelesen werden."));
+      reader.onerror = () => reject(reader.error || new Error("Image could not be read."));
       reader.readAsDataURL(file);
     });
     const res = await fetch("/api/news/upload-image", {
@@ -11202,7 +11202,7 @@ async function publishNewsItem() {
     if (res.status === 401 || res.status === 403) {
       throw new Error(handleAdminUnauthorized());
     }
-    if (!res.ok) throw new Error(json.error || `Speichern fehlgeschlagen (${res.status})`);
+    if (!res.ok) throw new Error(json.error || `Save failed (${res.status})`);
     state.newsItems = (Array.isArray(json.items) ? json.items : []).map(normalizeNewsItem).filter(Boolean);
     state.newsLoaded = true;
     if (newsTitleInput) newsTitleInput.value = "";
@@ -11320,19 +11320,19 @@ function travelDraftSummary() {
   if (startText && !startItem) {
     return {
       modeLabel: "Grid",
-      summaryMessage: `Startplanet "${startText}" wurde nicht gefunden.`,
+      summaryMessage: `Origin planet "${startText}" was not found.`,
     };
   }
   if (targetText && !targetItem) {
     return {
       modeLabel: "Grid",
-      summaryMessage: `Zielplanet "${targetText}" wurde nicht gefunden.`,
+      summaryMessage: `Destination planet "${targetText}" was not found.`,
     };
   }
   if (!startItem || !targetItem) {
     return {
       modeLabel: "Grid",
-      summaryMessage: "Start- und Zielplanet waehlen und dann auf Start klicken, um die Route zu berechnen.",
+      summaryMessage: "Select an origin and destination, then press Start to calculate the route.",
     };
   }
   return {
@@ -11406,7 +11406,7 @@ function renderTravelPlanner() {
   travelModeText.textContent = state.travelResult.modeLabel;
   if (travelFleetMeta) {
     const fleet = selectedTravelFleet();
-    travelFleetMeta.textContent = fleet ? `${fleet.name} (${formatFleetNumber(fleetShipTotal(fleet))} Schiffe)` : "Keine Flotte";
+    travelFleetMeta.textContent = fleet ? `${fleet.name} (${formatFleetNumber(fleetShipTotal(fleet))} ships)` : "No fleet";
   }
   travelRouteNames.textContent = state.travelResult.routeText || "-";
   travelEndpointGrids.textContent = state.travelResult.endpointText || "-";
@@ -11414,7 +11414,7 @@ function renderTravelPlanner() {
     ? state.travelResult.gridSequence
       .map((grid) => `<span class="travel-grid-chip">${escapeHtml(grid)}</span>`)
       .join("")
-    : '<span class="empty-state">Keine Grid-Folge verfuegbar.</span>';
+    : '<span class="empty-state">No grid sequence available.</span>';
 }
 
 const DETAIL_FACT_KEYS = ["position", "faction", "climate", "species", "source", "wiki"];
@@ -11422,9 +11422,9 @@ const DETAIL_FACT_KEYS = ["position", "faction", "climate", "species", "source",
 function setDetailFactLabels(refs, labels = {}) {
   refs.positionLabel.textContent = labels.position || "Position";
   refs.factionLabel.textContent = labels.faction || "Fraktion";
-  refs.climateLabel.textContent = labels.climate || "Klima & Terrain";
-  refs.speciesLabel.textContent = labels.species || "Spezies & Bevoelkerung";
-  refs.sourceLabel.textContent = labels.source || "Quelle";
+  refs.climateLabel.textContent = labels.climate || "Climate & terrain";
+  refs.speciesLabel.textContent = labels.species || "Species & population";
+  refs.sourceLabel.textContent = labels.source || "Source";
   refs.wikiLabel.textContent = labels.wiki || "Wiki";
 }
 
@@ -11442,7 +11442,7 @@ function setDetailFactVisibility(refs, visibleKeys = DETAIL_FACT_KEYS) {
 
 function sourceLinksMarkup(sources) {
   const entries = normalizeProfileSources(sources);
-  if (!entries.length) return "Noch keine Wookieepedia-Quelle verknuepft.";
+  if (!entries.length) return "No Wookieepedia source linked yet.";
   return entries
     .map((entry) => {
       const label = escapeHtml(entry.title || entry.url || "Wookieepedia");
@@ -11700,7 +11700,7 @@ function renderDetailMedia(refs, item) {
 
   if (item.map_image) {
     refs.mapSlot.innerHTML = `<img src="${escapeHtml(detailMediaImageSrc(item.map_image))}" alt="${escapeHtml(
-      item.map_image_alt || `${item.name} Planetenkarte`
+      item.map_image_alt || `${item.name} planet map`
     )}" />`;
     return;
   }
@@ -11711,10 +11711,10 @@ function renderDetailMedia(refs, item) {
 
   if (item.map_href) {
     refs.mapSlot.innerHTML = `<a class="detail-media-link" href="${escapeHtml(item.map_href)}">${escapeHtml(
-      item.map_label || "Zur Planetenkarte"
+      item.map_label || "Open planet map"
     )}</a>`;
   } else {
-    refs.mapSlot.innerHTML = '<div class="detail-media-placeholder">Planetenkarte folgt spaeter.</div>';
+    refs.mapSlot.innerHTML = '<div class="detail-media-placeholder">Planet map coming soon.</div>';
   }
 }
 
@@ -11812,12 +11812,12 @@ function renderPlanetReserveMarkup(item) {
           <textarea
             rows="4"
             data-planet-reserve-field="ships"
-            placeholder="TIE-Fighter x20\nZerstörer x3"
+            placeholder="TIE Fighter x20\nDestroyer x3"
           >${escapeHtml(shipsText)}</textarea>
         </label>
         <div class="detail-reserve-actions">
           <button type="button" class="ghost-button compact" data-planet-reserve-action="save">Speichern</button>
-          <button type="button" class="ghost-button compact" data-planet-reserve-action="clear">Zurücksetzen</button>
+          <button type="button" class="ghost-button compact" data-planet-reserve-action="clear">Reset</button>
         </div>
       </div>` : ""}
       ${shipsPreview ? `<div class="detail-reserve-preview">${shipsPreview}</div>` : ""}
@@ -11903,9 +11903,9 @@ function renderPlanetDetail(refs, item) {
   setDetailFactLabels(refs, {
     position: "Position",
     faction: "Fraktion",
-    climate: "Klima & Terrain",
-    species: "Spezies & Bevoelkerung",
-    source: "Quelle",
+    climate: "Climate & terrain",
+    species: "Species & population",
+    source: "Source",
     wiki: "Wiki",
   });
   setDetailFactVisibility(refs, MAP_BASE_ONLY ? ["position", "source", "wiki"] : undefined);
@@ -11913,7 +11913,7 @@ function renderPlanetDetail(refs, item) {
   refs.grid.textContent = positionText;
   refs.name.textContent = item.name;
   refs.region.textContent = item.region || "Unknown";
-  refs.desc.textContent = item.lore || item.desc || item.review_notes || "Keine Beschreibung vorhanden.";
+  refs.desc.textContent = item.lore || item.desc || item.review_notes || "No description available.";
   refs.position.textContent = positionText;
   refs.faction.textContent = factionDisplayName(item.faction);
   refs.climate.textContent = climateParts.length ? climateParts.join(" - ") : "Profil folgt per Ollama.";
@@ -11944,9 +11944,9 @@ function renderPlanetDetail(refs, item) {
 
 function renderFactionDetail(refs, item) {
   setDetailFactLabels(refs, {
-    position: "Zugehoerige Planeten",
+    position: "Associated planets",
     faction: "Hauptplanet",
-    source: "Quelle",
+    source: "Source",
     wiki: "Wiki",
   });
   setDetailFactVisibility(refs, ["position", "faction", "source", "wiki"]);
@@ -11954,7 +11954,7 @@ function renderFactionDetail(refs, item) {
   refs.grid.textContent = `${item.fragment_summary || "Fraktionspraesenz"}`;
   refs.name.textContent = item.name;
   refs.region.textContent = "Klonkriege - 20 BBY";
-  refs.desc.textContent = item.summary || item.desc || "Keine Beschreibung vorhanden.";
+  refs.desc.textContent = item.summary || item.desc || "No description available.";
   refs.position.textContent = `${item.controlled_planets || 0}`;
   refs.faction.textContent = item.main_planet || "Unbekannt";
   refs.source.textContent = detailSourceText(item);
@@ -11976,21 +11976,21 @@ function renderRouteDetail(refs, item) {
   setDetailFactLabels(refs, {
     position: "Anker",
     faction: "Fraktion",
-    climate: "Klima & Terrain",
-    species: "Spezies & Bevoelkerung",
-    source: "Quelle",
-    wiki: "Planeten",
+    climate: "Climate & terrain",
+    species: "Species & population",
+    source: "Source",
+    wiki: "Planets",
   });
   setDetailFactVisibility(refs);
   refs.facts?.classList.remove("hidden");
   refs.grid.textContent = `Grid ${normalizeGridLabel(routeGrid)}`;
   refs.name.textContent = item.name;
   refs.region.textContent = "Hyperraumroute";
-  refs.desc.textContent = item.desc || "Keine Beschreibung vorhanden.";
+  refs.desc.textContent = item.desc || "No description available.";
   refs.position.textContent = `${normalizeGridLabel(routeGrid)} - x=${formatCoord(item.x)} y=${formatCoord(item.y)}`;
   refs.faction.textContent = "-";
   refs.climate.textContent = "Hyperraumkorridor";
-  refs.species.textContent = `${planetCount} angebundene Planeten`;
+  refs.species.textContent = `${planetCount} connected planets`;
   refs.source.textContent = detailSourceText(item);
   refs.wiki.textContent = planetCount ? `${planetCount}` : "0";
   if (refs.event) {
@@ -12014,7 +12014,7 @@ function renderSectorArmyDetail(refs, item) {
     position: "Operationsraum",
     faction: "Fraktion & Lage",
     climate: factionKey === "cis" ? "Schiffstabelle KUS" : "Schiffstabelle Republik",
-    source: "Quelle",
+    source: "Source",
     wiki: "Ankerplaneten",
   });
   setDetailFactVisibility(refs, ["position", "faction", "climate", "source", "wiki"]);
@@ -12053,7 +12053,7 @@ function renderStrategicAssetDetail(refs, item) {
     faction: "Fraktion",
     climate: "Assets",
     species: "Beweglichkeit",
-    source: "Quelle",
+    source: "Source",
     wiki: "Transfer UI",
   });
   setDetailFactVisibility(refs);
@@ -12308,7 +12308,7 @@ function renderSectorArmyEditor() {
       </div>
       <div class="sector-editor-actions">
         <button type="button" class="ghost-button compact" data-sector-editor-action="validate">Validieren</button>
-        <button type="button" class="ghost-button compact" data-sector-editor-action="undo" ${editDisabled}>Rückgängig</button>
+        <button type="button" class="ghost-button compact" data-sector-editor-action="undo" ${editDisabled}>Undo</button>
         <button type="button" class="ghost-button compact" data-sector-editor-action="redo" ${editDisabled}>Wiederherstellen</button>
         <button type="button" class="ghost-button compact" data-sector-editor-action="export-selected-json">Export Sektor</button>
         <button type="button" class="ghost-button compact" data-sector-editor-action="export-json">JSON exportieren</button>
@@ -13233,7 +13233,7 @@ function scheduleProgressiveStartupLoads() {
     return state.progressiveStartupPromise || Promise.resolve(false);
   }
   state.progressiveStartupScheduled = true;
-  const loadingMessage = "2D-Karte bereit. Profile werden im Hintergrund vorbereitet.";
+  const loadingMessage = "2D map ready. Profiles are being prepared in the background.";
   setStatus(loadingMessage);
 
   state.progressiveStartupPromise = scheduleBackgroundTask(() => loadDeferredVisualJsonData(), { delay: 180, timeout: 1500 })
@@ -13243,7 +13243,7 @@ function scheduleProgressiveStartupLoads() {
         setStatus(
           ready
             ? "Karte komplett geladen. 3D wird erst beim Umschalten geladen."
-            : "Karte bereit. 3D wird erst beim Umschalten geladen."
+            : "Map ready. 3D loads only when you switch to it."
         );
       }
     })
@@ -17482,7 +17482,7 @@ function bindEvents() {
   const commitTravelPlanetInput = (kind) => {
     const input = kind === "start" ? travelStartInput : travelTargetInput;
     const value = String(input.value || "").trim();
-    const label = kind === "start" ? "Startplanet" : "Zielplanet";
+    const label = kind === "start" ? "Origin planet" : "Destination planet";
     const item = syncTravelStateFromField(kind, value);
     markTravelDirty();
 
@@ -18076,7 +18076,7 @@ function bindEvents() {
     if (!item || item.kind === "route") return;
     setTravelPlanet("start", item);
     markTravelDirty();
-    setStatus(`Startplanet auf ${item.name} gesetzt.`);
+    setStatus(`Origin planet set to ${item.name}.`);
     renderAll();
     persistSession();
   });
@@ -18085,7 +18085,7 @@ function bindEvents() {
     if (!item || item.kind === "route") return;
     setTravelPlanet("target", item);
     markTravelDirty();
-    setStatus(`Zielplanet auf ${item.name} gesetzt.`);
+    setStatus(`Destination planet set to ${item.name}.`);
     renderAll();
     persistSession();
   });
@@ -18322,7 +18322,7 @@ async function init() {
   if (!MAP_BASE_ONLY) {
     void scheduleProgressiveStartupLoads();
   } else {
-    setStatus("Karte bereit.");
+  setStatus("Map ready.");
   }
   if (!MAP_BASE_ONLY && state.filters.profiledOnly) {
     void ensurePlanetProfilesLoaded();

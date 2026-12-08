@@ -48,12 +48,12 @@
   };
 
   const DEFAULT_LAYERS = [
-    { id: "territories", type: "territories", name: "Fraktionsgebiete", visible: true, locked: false, opacity: 100, order: 6 },
-    { id: "banners", type: "banners", name: "Fraktionsbanner", visible: true, locked: false, opacity: 100, order: 5 },
-    { id: "planets", type: "planets", name: "Planeten", visible: true, locked: true, opacity: 100, order: 4 },
-    { id: "routes", type: "routes", name: "Hyperraumrouten", visible: true, locked: true, opacity: 100, order: 3 },
-    { id: "rims", type: "rims", name: "Rims und Kartenvektoren", visible: true, locked: true, opacity: 100, order: 2 },
-    { id: "background", type: "background", name: "Kartenhintergrund", visible: true, locked: true, opacity: 100, order: 1 },
+    { id: "territories", type: "territories", name: "Faction Territories", visible: true, locked: false, opacity: 100, order: 6 },
+    { id: "banners", type: "banners", name: "Faction Banners", visible: true, locked: false, opacity: 100, order: 5 },
+    { id: "planets", type: "planets", name: "Planets", visible: true, locked: true, opacity: 100, order: 4 },
+    { id: "routes", type: "routes", name: "Hyperspace Routes", visible: true, locked: true, opacity: 100, order: 3 },
+    { id: "rims", type: "rims", name: "Rims and Map Vectors", visible: true, locked: true, opacity: 100, order: 2 },
+    { id: "background", type: "background", name: "Map Background", visible: true, locked: true, opacity: 100, order: 1 },
   ];
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -80,8 +80,8 @@
   function normalizeData(raw) {
     const source = raw && typeof raw === "object" ? raw : {};
     const fallbackFactions = [
-      { id: "republic", name: "Galaktische Republik", color: "#d65353", secondaryColor: "#ffcf78", scope: "government" },
-      { id: "separatist", name: "Konföderation Unabhängiger Systeme", color: "#4d9de0", secondaryColor: "#b5e6ff", scope: "government" },
+      { id: "republic", name: "Galactic Republic", color: "#d65353", secondaryColor: "#ffcf78", scope: "government" },
+      { id: "separatist", name: "Confederacy of Independent Systems", color: "#4d9de0", secondaryColor: "#b5e6ff", scope: "government" },
       { id: "blacksun", name: "Black Sun", color: "#9858d6", secondaryColor: "#e4c3ff", scope: "underworld" },
       { id: "hutt", name: "Huttenkartelle", color: "#c69b36", secondaryColor: "#ffe5a4", scope: "underworld" },
       { id: "pyke", name: "Pyke-Syndikat", color: "#3c9d88", secondaryColor: "#a1f0d6", scope: "underworld" },
@@ -113,7 +113,7 @@
       }));
       return {
         id: String(entry?.id || makeId(`territory-${index + 1}`)),
-        name: String(entry?.name || `Gebiet ${index + 1}`),
+        name: String(entry?.name || `Territory ${index + 1}`),
         factionId: factionIds.has(entry?.factionId) ? entry.factionId : factions[0]?.id,
         points,
         closed: entry?.closed !== false,
@@ -129,7 +129,7 @@
     });
     const images = (Array.isArray(source.images) ? source.images : []).map((entry, index) => ({
       id: String(entry?.id || makeId(`image-${index + 1}`)),
-      name: String(entry?.name || entry?.filename || "Fraktionsgrafik"),
+      name: String(entry?.name || entry?.filename || "Faction graphic"),
       filename: String(entry?.filename || ""),
       factionId: factionIds.has(entry?.factionId) ? entry.factionId : "",
       layerId: String(entry?.layerId || "banners"),
@@ -221,7 +221,7 @@
           const fragmentIndex = numberOr(String(fragment.id || "").match(/(\d+)$/)?.[1], index + 1);
           state.data.territories.push({
             id: `legacy-${meta.id}-${fragmentIndex}`,
-            name: `${meta.name} – Gebiet ${fragmentIndex}`,
+            name: `${meta.name} – Territory ${fragmentIndex}`,
             factionId: meta.id,
             points,
             closed: true,
@@ -477,56 +477,56 @@
     shell.className = "faction-editor-shell faction-territory-editor-shell";
     shell.setAttribute("role", "dialog");
     shell.setAttribute("aria-modal", "true");
-    shell.setAttribute("aria-label", "Fraktionsgebiets-Editor");
+    shell.setAttribute("aria-label", "Faction Territory Editor");
     shell.innerHTML = `
       <header class="faction-editor-topbar">
-        <div class="faction-editor-brand"><span class="faction-editor-mark">✦</span><span class="faction-editor-title">Fraktionsgebiets-Editor</span></div>
+        <div class="faction-editor-brand"><span class="faction-editor-mark">✦</span><span class="faction-editor-title">Faction Territory Editor</span></div>
         <div class="faction-editor-top-actions">
-          <button class="faction-editor-button icon-only" type="button" data-action="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig">↶</button>
-          <button class="faction-editor-button icon-only" type="button" data-action="redo" title="Wiederholen (Strg+Y)" aria-label="Wiederholen">↷</button>
+          <button class="faction-editor-button icon-only" type="button" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+          <button class="faction-editor-button icon-only" type="button" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
           <span class="faction-editor-top-spacer"></span>
           <span class="faction-editor-zoom" data-zoom>100%</span>
-          <button class="faction-editor-button" type="button" data-action="sidebar" aria-label="Seitenleiste öffnen">Panels</button>
-          <button class="faction-editor-button is-primary" type="button" data-action="save">Speichern</button>
-          <button class="faction-editor-button icon-only" type="button" data-action="close" title="Editor schließen" aria-label="Editor schließen">×</button>
+          <button class="faction-editor-button" type="button" data-action="sidebar" aria-label="Open sidebar">Panels</button>
+          <button class="faction-editor-button is-primary" type="button" data-action="save">Save</button>
+          <button class="faction-editor-button icon-only" type="button" data-action="close" title="Close editor" aria-label="Close editor">×</button>
         </div>
-        <span class="faction-editor-save-state" data-save-state>Gespeichert</span>
+        <span class="faction-editor-save-state" data-save-state>Saved</span>
       </header>
       <div class="faction-editor-main">
-        <nav class="faction-editor-toolbar" aria-label="Werkzeuge">
-          <button class="faction-editor-tool is-active" type="button" data-tool="select" title="Auswahl (V)" aria-label="Auswahl">↖</button>
-          <button class="faction-editor-tool" type="button" data-tool="pen" title="Bézier-Stift (B)" aria-label="Bézier-Stift">⌁</button>
-          <button class="faction-editor-tool" type="button" data-tool="node" title="Knotenwerkzeug (N)" aria-label="Knotenwerkzeug">◆</button>
-          <button class="faction-editor-tool" type="button" data-tool="transform" title="Transformieren (T)" aria-label="Transformieren">⤢</button>
-          <button class="faction-editor-tool" type="button" data-tool="image" title="Bilder auswählen" aria-label="Bildwerkzeug">▧</button>
-          <button class="faction-editor-tool" type="button" data-tool="hand" title="Arbeitsfläche verschieben (H)" aria-label="Handwerkzeug">✋</button>
+        <nav class="faction-editor-toolbar" aria-label="Tools">
+          <button class="faction-editor-tool is-active" type="button" data-tool="select" title="Select (V)" aria-label="Select">↖</button>
+          <button class="faction-editor-tool" type="button" data-tool="pen" title="Bezier Pen (B)" aria-label="Bezier Pen">⌁</button>
+          <button class="faction-editor-tool" type="button" data-tool="node" title="Node Tool (N)" aria-label="Node Tool">◆</button>
+          <button class="faction-editor-tool" type="button" data-tool="transform" title="Transform (T)" aria-label="Transform">⤢</button>
+          <button class="faction-editor-tool" type="button" data-tool="image" title="Select Images" aria-label="Image Tool">▧</button>
+          <button class="faction-editor-tool" type="button" data-tool="hand" title="Pan Canvas (H)" aria-label="Hand Tool">✋</button>
           <span class="faction-editor-tool-divider"></span>
-          <button class="faction-editor-tool" type="button" data-action="import-image" title="Banner oder Bild importieren" aria-label="Bild importieren">＋</button>
+          <button class="faction-editor-tool" type="button" data-action="import-image" title="Import Banner or Image" aria-label="Import Image">＋</button>
           <input type="file" accept="image/png,image/webp,image/jpeg" data-image-file hidden />
         </nav>
         <main class="faction-editor-canvas-host" data-canvas-host aria-label="Galaxiekarte"></main>
         <aside class="faction-editor-sidebar" data-sidebar>
           <section class="faction-editor-panel">
-            <div class="faction-editor-panel-head"><button class="faction-editor-panel-toggle" type="button" data-panel-toggle="factions" aria-expanded="true">Fraktionen</button><div class="faction-editor-panel-actions"><button class="faction-editor-button icon-only" type="button" data-action="add-faction" title="Fraktion erstellen">＋</button></div></div>
+            <div class="faction-editor-panel-head"><button class="faction-editor-panel-toggle" type="button" data-panel-toggle="factions" aria-expanded="true">Factions</button><div class="faction-editor-panel-actions"><button class="faction-editor-button icon-only" type="button" data-action="add-faction" title="Create faction">＋</button></div></div>
             <div class="faction-editor-panel-content" data-panel-content="factions"><div class="faction-editor-list" data-faction-list></div><div data-faction-properties></div></div>
           </section>
           <section class="faction-editor-panel">
-            <div class="faction-editor-panel-head"><button class="faction-editor-panel-toggle" type="button" data-panel-toggle="layers" aria-expanded="true">Ebenen</button><div class="faction-editor-panel-actions"><button class="faction-editor-button icon-only" type="button" data-action="add-layer" title="Grafikebene hinzufügen">＋</button></div></div>
+            <div class="faction-editor-panel-head"><button class="faction-editor-panel-toggle" type="button" data-panel-toggle="layers" aria-expanded="true">Layers</button><div class="faction-editor-panel-actions"><button class="faction-editor-button icon-only" type="button" data-action="add-layer" title="Add graphics layer">＋</button></div></div>
             <div class="faction-editor-panel-content" data-panel-content="layers" data-layer-list></div>
           </section>
           <section class="faction-editor-panel">
-            <div class="faction-editor-panel-head"><button class="faction-editor-panel-toggle" type="button" data-panel-toggle="properties" aria-expanded="true">Eigenschaften</button><div class="faction-editor-panel-actions"><button class="faction-editor-button icon-only" type="button" data-action="new-territory" title="Neues Fraktionsgebiet zeichnen">＋</button></div></div>
+            <div class="faction-editor-panel-head"><button class="faction-editor-panel-toggle" type="button" data-panel-toggle="properties" aria-expanded="true">Properties</button><div class="faction-editor-panel-actions"><button class="faction-editor-button icon-only" type="button" data-action="new-territory" title="Draw new faction territory">＋</button></div></div>
             <div class="faction-editor-panel-content" data-panel-content="properties" data-properties></div>
           </section>
           <section class="faction-editor-panel">
-            <div class="faction-editor-panel-head"><button class="faction-editor-panel-toggle" type="button" data-panel-toggle="view" aria-expanded="true">Ansicht</button></div>
+            <div class="faction-editor-panel-head"><button class="faction-editor-panel-toggle" type="button" data-panel-toggle="view" aria-expanded="true">View</button></div>
             <div class="faction-editor-panel-content" data-panel-content="view">
-              <label class="faction-editor-check"><input type="checkbox" data-option="snap"> An Planeten und Knoten einrasten</label>
+              <label class="faction-editor-check"><input type="checkbox" data-option="snap"> Snap to planets and nodes</label>
             </div>
           </section>
         </aside>
       </div>
-      <footer class="faction-editor-statusbar"><span data-status>Werkzeug: Auswahl</span><span data-selection-info>Keine Auswahl</span></footer>
+      <footer class="faction-editor-statusbar"><span data-status>Tool: Select</span><span data-selection-info>No selection</span></footer>
       <div class="faction-editor-toast" data-toast hidden></div>`;
     document.body.appendChild(shell);
     state.shell = shell;
@@ -579,11 +579,11 @@
   }
 
   function makeDefaultFaction(name, scope = "both") {
-    const slug = String(name || "Neue Fraktion").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "fraktion";
+    const slug = String(name || "New Faction").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "faction";
     let id = slug;
     let suffix = 2;
     while (state.data.factions.some((entry) => entry.id === id)) { id = `${slug}-${suffix++}`; }
-    return { id, name: name || "Neue Fraktion", color: "#8f78d3", secondaryColor: "#d7c8ff", bannerUrl: "", scope, visible: true, locked: false };
+    return { id, name: name || "New Faction", color: "#8f78d3", secondaryColor: "#d7c8ff", bannerUrl: "", scope, visible: true, locked: false };
   }
 
   function selectedTerritory() {
@@ -618,20 +618,20 @@
         <span class="faction-editor-swatch" style="background:${escapeHtml(entry.color)}"></span>
         <span>${escapeHtml(entry.name)}</span>
         <span class="faction-editor-row-end">${state.data.territories.filter((area) => area.factionId === entry.id).length}</span>
-      </button>`).join("") || '<div class="faction-editor-empty">Noch keine Fraktionen vorhanden.</div>';
+      </button>`).join("") || '<div class="faction-editor-empty">No factions yet.</div>';
     const entry = faction(state.activeFactionId);
     const panel = $("[data-faction-properties]", state.shell);
     if (!entry) { panel.innerHTML = ""; return; }
     panel.innerHTML = `
       <div class="faction-editor-form">
-        <label class="faction-editor-field is-wide">Fraktionsname<input type="text" maxlength="120" data-faction-field="name" value="${escapeHtml(entry.name)}"></label>
-        <label class="faction-editor-field">Hauptfarbe<input type="color" data-faction-field="color" value="${escapeHtml(entry.color)}"></label>
-        <label class="faction-editor-field">Sekundärfarbe<input type="color" data-faction-field="secondaryColor" value="${escapeHtml(entry.secondaryColor)}"></label>
-        <label class="faction-editor-field is-wide">Kartendarstellung<select data-faction-field="scope"><option value="government" ${entry.scope === "government" ? "selected" : ""}>Regierungsfraktionen</option><option value="underworld" ${entry.scope === "underworld" ? "selected" : ""}>Unterwelt</option><option value="both" ${entry.scope === "both" ? "selected" : ""}>Beide Kartenmodi</option></select></label>
-        <label class="faction-editor-check faction-editor-field is-wide"><input type="checkbox" data-faction-field="visible" ${entry.visible ? "checked" : ""}> Fraktion und Gebiete anzeigen</label>
-        <label class="faction-editor-check faction-editor-field is-wide"><input type="checkbox" data-faction-field="locked" ${entry.locked ? "checked" : ""}> Fraktion sperren</label>
+        <label class="faction-editor-field is-wide">Faction Name<input type="text" maxlength="120" data-faction-field="name" value="${escapeHtml(entry.name)}"></label>
+        <label class="faction-editor-field">Primary Color<input type="color" data-faction-field="color" value="${escapeHtml(entry.color)}"></label>
+        <label class="faction-editor-field">Secondary Color<input type="color" data-faction-field="secondaryColor" value="${escapeHtml(entry.secondaryColor)}"></label>
+        <label class="faction-editor-field is-wide">Map Scope<select data-faction-field="scope"><option value="government" ${entry.scope === "government" ? "selected" : ""}>Government</option><option value="underworld" ${entry.scope === "underworld" ? "selected" : ""}>Underworld</option><option value="both" ${entry.scope === "both" ? "selected" : ""}>Both Map Modes</option></select></label>
+        <label class="faction-editor-check faction-editor-field is-wide"><input type="checkbox" data-faction-field="visible" ${entry.visible ? "checked" : ""}> Show faction and territories</label>
+        <label class="faction-editor-check faction-editor-field is-wide"><input type="checkbox" data-faction-field="locked" ${entry.locked ? "checked" : ""}> Lock faction</label>
       </div>
-      <div class="faction-editor-property-actions"><button class="faction-editor-button" type="button" data-action="faction-banner">Banner zuweisen</button><button class="faction-editor-button is-danger" type="button" data-action="delete-faction">Löschen</button></div>`;
+      <div class="faction-editor-property-actions"><button class="faction-editor-button" type="button" data-action="faction-banner">Assign Banner</button><button class="faction-editor-button is-danger" type="button" data-action="delete-faction">Delete</button></div>`;
   }
 
   function renderLayerList() {
@@ -645,7 +645,7 @@
         <button type="button" data-layer-id="${escapeHtml(entry.id)}" data-layer-action="raise" title="Ebene nach oben" ${index === 0 ? "disabled" : ""}>↑</button>
         <button type="button" data-layer-id="${escapeHtml(entry.id)}" data-layer-action="lower" title="Ebene nach unten" ${index === ordered.length - 1 ? "disabled" : ""}>↓</button>
         <button type="button" data-layer-id="${escapeHtml(entry.id)}" data-layer-action="rename" title="Ebene umbenennen">✎</button>
-        <input class="faction-editor-layer-opacity" type="range" min="0" max="100" step="1" value="${entry.opacity}" data-layer-opacity="${escapeHtml(entry.id)}" aria-label="Deckkraft ${escapeHtml(entry.name)}">
+        <input class="faction-editor-layer-opacity" type="range" min="0" max="100" step="1" value="${entry.opacity}" data-layer-opacity="${escapeHtml(entry.id)}" aria-label="Opacity ${escapeHtml(entry.name)}">
       </div>`).join("");
     const objectList = [
       ...state.data.territories.map((entry) => ({ type: "territory", id: entry.id, name: entry.name, visible: entry.visible, locked: entry.locked, color: factionColor(entry.factionId) })),
@@ -667,41 +667,41 @@
       const choices = state.data.factions.map((entry) => `<option value="${escapeHtml(entry.id)}" ${territory.factionId === entry.id ? "selected" : ""}>${escapeHtml(entry.name)}</option>`).join("");
       panel.innerHTML = `
         <div class="faction-editor-form">
-          <label class="faction-editor-field is-wide">Gebietsname<input type="text" maxlength="120" data-object-field="name" value="${escapeHtml(territory.name)}"></label>
-          <label class="faction-editor-field is-wide">Zugehörige Fraktion<select data-object-field="factionId">${choices}</select></label>
-          <label class="faction-editor-field">Füllfarbe<input type="color" data-object-field="color" value="${escapeHtml(territory.fillColor || factionColor(territory.factionId))}"></label>
-          <label class="faction-editor-field">Umrandung<input type="color" data-object-field="strokeColor" value="${escapeHtml(territory.strokeColor)}"></label>
-          <label class="faction-editor-field is-wide">Deckkraft <span data-fill-value>${Math.round(territory.fillOpacity * 100)}%</span><input type="range" min="0" max="100" data-object-field="fillOpacity" value="${Math.round(territory.fillOpacity * 100)}"></label>
-          <label class="faction-editor-field">Linienstärke<input type="number" min="0.2" max="24" step="0.2" data-object-field="strokeWidth" value="${territory.strokeWidth}"></label>
-          <label class="faction-editor-field">Ankerpunkte<input type="number" readonly value="${territory.points.length}"></label>
-          <label class="faction-editor-check faction-editor-field is-wide"><input type="checkbox" data-object-field="visible" ${territory.visible ? "checked" : ""}> Sichtbar</label>
-          <label class="faction-editor-check faction-editor-field is-wide"><input type="checkbox" data-object-field="locked" ${territory.locked ? "checked" : ""}> Gebiet sperren</label>
-          ${node ? `<label class="faction-editor-field is-wide">Knotentyp<div class="faction-editor-property-actions"><button class="faction-editor-button ${node.nodeType === "smooth" ? "is-active" : ""}" type="button" data-node-action="smooth">Glatt</button><button class="faction-editor-button ${node.nodeType === "symmetric" ? "is-active" : ""}" type="button" data-node-action="symmetric">Symmetrisch</button><button class="faction-editor-button ${node.nodeType === "sharp" ? "is-active" : ""}" type="button" data-node-action="sharp">Spitz</button></div></label>` : ""}
+          <label class="faction-editor-field is-wide">Territory name<input type="text" maxlength="120" data-object-field="name" value="${escapeHtml(territory.name)}"></label>
+          <label class="faction-editor-field is-wide">Faction<select data-object-field="factionId">${choices}</select></label>
+          <label class="faction-editor-field">Fill color<input type="color" data-object-field="color" value="${escapeHtml(territory.fillColor || factionColor(territory.factionId))}"></label>
+          <label class="faction-editor-field">Outline<input type="color" data-object-field="strokeColor" value="${escapeHtml(territory.strokeColor)}"></label>
+          <label class="faction-editor-field is-wide">Opacity <span data-fill-value>${Math.round(territory.fillOpacity * 100)}%</span><input type="range" min="0" max="100" data-object-field="fillOpacity" value="${Math.round(territory.fillOpacity * 100)}"></label>
+          <label class="faction-editor-field">Line width<input type="number" min="0.2" max="24" step="0.2" data-object-field="strokeWidth" value="${territory.strokeWidth}"></label>
+          <label class="faction-editor-field">Anchor points<input type="number" readonly value="${territory.points.length}"></label>
+          <label class="faction-editor-check faction-editor-field is-wide"><input type="checkbox" data-object-field="visible" ${territory.visible ? "checked" : ""}> Visible</label>
+          <label class="faction-editor-check faction-editor-field is-wide"><input type="checkbox" data-object-field="locked" ${territory.locked ? "checked" : ""}> Lock territory</label>
+          ${node ? `<label class="faction-editor-field is-wide">Node type<div class="faction-editor-property-actions"><button class="faction-editor-button ${node.nodeType === "smooth" ? "is-active" : ""}" type="button" data-node-action="smooth">Smooth</button><button class="faction-editor-button ${node.nodeType === "symmetric" ? "is-active" : ""}" type="button" data-node-action="symmetric">Symmetric</button><button class="faction-editor-button ${node.nodeType === "sharp" ? "is-active" : ""}" type="button" data-node-action="sharp">Sharp</button></div></label>` : ""}
         </div>
-        <div class="faction-editor-property-actions"><button class="faction-editor-button" type="button" data-action="duplicate">Duplizieren</button><button class="faction-editor-button" type="button" data-action="copy">Kopieren</button><button class="faction-editor-button" type="button" data-action="raise-object">Nach oben</button><button class="faction-editor-button is-danger" type="button" data-action="delete-selection">Löschen</button></div>
-        <p class="faction-editor-muted">Planeten innerhalb des geschlossenen Pfads erhalten diese Fraktion. Bei Überschneidungen gilt das oberste Gebiet.</p>`;
+        <div class="faction-editor-property-actions"><button class="faction-editor-button" type="button" data-action="duplicate">Duplicate</button><button class="faction-editor-button" type="button" data-action="copy">Copy</button><button class="faction-editor-button" type="button" data-action="raise-object">Bring forward</button><button class="faction-editor-button is-danger" type="button" data-action="delete-selection">Delete</button></div>
+        <p class="faction-editor-muted">Planets inside the closed path receive this faction. Where territories overlap, the topmost territory applies.</p>`;
       return;
     }
     if (image) {
-      const choices = `<option value="">Keine Fraktion</option>` + state.data.factions.map((entry) => `<option value="${escapeHtml(entry.id)}" ${image.factionId === entry.id ? "selected" : ""}>${escapeHtml(entry.name)}</option>`).join("");
+      const choices = `<option value="">No faction</option>` + state.data.factions.map((entry) => `<option value="${escapeHtml(entry.id)}" ${image.factionId === entry.id ? "selected" : ""}>${escapeHtml(entry.name)}</option>`).join("");
       panel.innerHTML = `
         <div class="faction-editor-form">
-          <label class="faction-editor-field is-wide">Grafikname<input type="text" maxlength="160" data-object-field="name" value="${escapeHtml(image.name)}"></label>
-          <label class="faction-editor-field is-wide">Fraktion<select data-object-field="factionId">${choices}</select></label>
-          <label class="faction-editor-field">Mitte X<input type="number" step="0.001" data-object-field="x" value="${image.x.toFixed(4)}"></label>
-          <label class="faction-editor-field">Mitte Y<input type="number" step="0.001" data-object-field="y" value="${image.y.toFixed(4)}"></label>
-          <label class="faction-editor-field">Breite<input type="number" min="0.001" max="2" step="0.001" data-object-field="width" value="${image.width.toFixed(4)}"></label>
-          <label class="faction-editor-field">Höhe<input type="number" min="0.001" max="2" step="0.001" data-object-field="height" value="${image.height.toFixed(4)}"></label>
-          <label class="faction-editor-field">Drehung °<input type="number" step="1" data-object-field="rotation" value="${Math.round(image.rotation)}"></label>
-          <label class="faction-editor-field">Deckkraft <span data-image-opacity-value>${Math.round(image.opacity * 100)}%</span><input type="range" min="0" max="100" data-object-field="opacity" value="${Math.round(image.opacity * 100)}"></label>
-          <label class="faction-editor-check faction-editor-field is-wide"><input type="checkbox" data-object-field="visible" ${image.visible ? "checked" : ""}> Sichtbar</label>
-          <label class="faction-editor-check faction-editor-field is-wide"><input type="checkbox" data-object-field="locked" ${image.locked ? "checked" : ""}> Grafik sperren</label>
-          <div class="faction-editor-field is-wide"><span class="faction-editor-muted">Datei</span><span>${escapeHtml(image.filename || image.url.split("/").pop())}</span></div>
+          <label class="faction-editor-field is-wide">Graphic name<input type="text" maxlength="160" data-object-field="name" value="${escapeHtml(image.name)}"></label>
+          <label class="faction-editor-field is-wide">Faction<select data-object-field="factionId">${choices}</select></label>
+          <label class="faction-editor-field">Center X<input type="number" step="0.001" data-object-field="x" value="${image.x.toFixed(4)}"></label>
+          <label class="faction-editor-field">Center Y<input type="number" step="0.001" data-object-field="y" value="${image.y.toFixed(4)}"></label>
+          <label class="faction-editor-field">Width<input type="number" min="0.001" max="2" step="0.001" data-object-field="width" value="${image.width.toFixed(4)}"></label>
+          <label class="faction-editor-field">Height<input type="number" min="0.001" max="2" step="0.001" data-object-field="height" value="${image.height.toFixed(4)}"></label>
+          <label class="faction-editor-field">Rotation °<input type="number" step="1" data-object-field="rotation" value="${Math.round(image.rotation)}"></label>
+          <label class="faction-editor-field">Opacity <span data-image-opacity-value>${Math.round(image.opacity * 100)}%</span><input type="range" min="0" max="100" data-object-field="opacity" value="${Math.round(image.opacity * 100)}"></label>
+          <label class="faction-editor-check faction-editor-field is-wide"><input type="checkbox" data-object-field="visible" ${image.visible ? "checked" : ""}> Visible</label>
+          <label class="faction-editor-check faction-editor-field is-wide"><input type="checkbox" data-object-field="locked" ${image.locked ? "checked" : ""}> Lock graphic</label>
+          <div class="faction-editor-field is-wide"><span class="faction-editor-muted">File</span><span>${escapeHtml(image.filename || image.url.split("/").pop())}</span></div>
         </div>
-        <div class="faction-editor-property-actions"><button class="faction-editor-button" type="button" data-action="duplicate">Duplizieren</button><button class="faction-editor-button is-danger" type="button" data-action="delete-selection">Löschen</button></div>`;
+        <div class="faction-editor-property-actions"><button class="faction-editor-button" type="button" data-action="duplicate">Duplicate</button><button class="faction-editor-button is-danger" type="button" data-action="delete-selection">Delete</button></div>`;
       return;
     }
-    panel.innerHTML = `<div class="faction-editor-empty">Gebiet oder Grafik auswählen, um Eigenschaften zu bearbeiten. Mit dem Bézier-Stift ein Gebiet auf der Karte zeichnen.</div>`;
+    panel.innerHTML = `<div class="faction-editor-empty">Select a territory or graphic to edit its properties. Draw a territory on the map with the Bézier pen.</div>`;
   }
 
   function renderSidebar() {
@@ -984,7 +984,7 @@
         if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
       };
       request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error || new Error("Bildspeicher konnte nicht geöffnet werden."));
+      request.onerror = () => reject(request.error || new Error("Image storage could not be opened."));
     });
   }
 
@@ -994,7 +994,7 @@
       const tx = db.transaction(DB_STORE, "readwrite");
       tx.objectStore(DB_STORE).put(file, id);
       tx.oncomplete = resolve;
-      tx.onerror = () => reject(tx.error || new Error("Banner konnte lokal nicht gespeichert werden."));
+      tx.onerror = () => reject(tx.error || new Error("Banner could not be stored locally."));
     });
     db.close();
   }
@@ -1032,7 +1032,7 @@
   }
 
   function undo() {
-    if (!state.history.undo.length) { showToast("Nichts zum Rückgängigmachen."); return; }
+    if (!state.history.undo.length) { showToast("Nothing to undo."); return; }
     state.history.redo.push(clone(state.data));
     state.data = normalizeData(state.history.undo.pop());
     registerFactions();
@@ -1045,7 +1045,7 @@
   }
 
   function redo() {
-    if (!state.history.redo.length) { showToast("Nichts zum Wiederherstellen."); return; }
+    if (!state.history.redo.length) { showToast("Nothing to redo."); return; }
     state.history.undo.push(clone(state.data));
     state.data = normalizeData(state.history.redo.pop());
     registerFactions();
@@ -1071,7 +1071,7 @@
   function updateSaveState(error = "") {
     if (!state.shell) return;
     const label = $("[data-save-state]", state.shell);
-    label.textContent = error ? "Speichern fehlgeschlagen" : state.saving ? "Speichert …" : state.dirty ? "Ungespeicherte Änderungen" : "Gespeichert";
+    label.textContent = error ? "Save failed" : state.saving ? "Saving …" : state.dirty ? "Unsaved changes" : "Saved";
     label.classList.toggle("is-dirty", state.dirty && !error);
     label.classList.toggle("is-error", Boolean(error));
     const saveButton = $("[data-action=save]", state.shell);
@@ -1081,18 +1081,18 @@
     if (undoButton) {
       undoButton.disabled = !isAdmin() || state.history.undo.length === 0;
       undoButton.setAttribute("aria-disabled", String(undoButton.disabled));
-      undoButton.title = undoButton.disabled ? "Keine Aktion zum Rückgängigmachen" : "Rückgängig (Strg/Cmd+Z)";
+      undoButton.title = undoButton.disabled ? "Nothing to undo" : "Undo (Ctrl/Cmd+Z)";
     }
     if (redoButton) {
       redoButton.disabled = !isAdmin() || state.history.redo.length === 0;
       redoButton.setAttribute("aria-disabled", String(redoButton.disabled));
-      redoButton.title = redoButton.disabled ? "Keine Aktion zum Wiederherstellen" : "Wiederherstellen (Strg/Cmd+Umschalt+Z)";
+      redoButton.title = redoButton.disabled ? "Nothing to redo" : "Redo (Ctrl/Cmd+Shift+Z)";
     }
     if (error) label.title = error;
   }
 
   async function saveData() {
-    if (!isAdmin()) { showToast("Speichern ist nur mit Admin-Zugang möglich.", true); return; }
+    if (!isAdmin()) { showToast("Saving is only available to administrators.", true); return; }
     if (state.saving) return;
     state.saving = true;
     updateSaveState();
@@ -1112,16 +1112,16 @@
         state.data = normalizeData(result.data || payload);
       }
       state.dirty = false;
-      state.status = "Gebiete, Fraktionen und Grafiken dauerhaft gespeichert.";
+      state.status = "Territories, factions, and graphics saved permanently.";
       registerFactions();
       renderMapLayers();
       renderSidebar();
       updateSaveState();
-      showToast(isLocal() ? "Lokal im Browser gespeichert." : "Änderungen dauerhaft gespeichert.");
+      showToast(isLocal() ? "Saved locally in this browser." : "Changes saved permanently.");
     } catch (error) {
       state.saving = false;
       updateSaveState(String(error?.message || error));
-      showToast(`Speichern fehlgeschlagen: ${error?.message || error}`, true);
+      showToast(`Save failed: ${error?.message || error}`, true);
       return;
     }
     state.saving = false;
@@ -1152,7 +1152,7 @@
   }
 
   function setEditorActive(active) {
-    if (active && !isAdmin()) { showToast("Dieser Editor ist nur für Administratoren verfügbar.", true); return; }
+    if (active && !isAdmin()) { showToast("This editor is only available to administrators.", true); return; }
     if (active) {
       createShell();
       void ensureData().then(() => {
@@ -1191,7 +1191,7 @@
       return;
     }
     if (!state.active) return;
-    if (state.dirty && !window.confirm("Es gibt ungespeicherte Änderungen. Editor trotzdem schließen?")) return;
+    if (state.dirty && !window.confirm("There are unsaved changes. Close the editor anyway?")) return;
     state.active = false;
     window.MapAdminApi?.setFactionTerritoryEditorActive?.(false);
     state.drawingPoints = [];
@@ -1214,17 +1214,17 @@
   function updateStatusText() {
     if (!state.shell) return;
     const label = $("[data-status]", state.shell);
-    const tools = { select: "Auswahl", pen: "Bézier-Stift", node: "Knoten", transform: "Transformation", image: "Bild", hand: "Hand" };
-    label.textContent = state.status || `Werkzeug: ${tools[state.tool] || state.tool}`;
+    const tools = { select: "Select", pen: "Bézier pen", node: "Node", transform: "Transform", image: "Image", hand: "Pan" };
+    label.textContent = state.status || `Tool: ${tools[state.tool] || state.tool}`;
   }
 
   function updateSelectionStatus() {
     if (!state.shell) return;
     const parts = [];
-    if (state.selectedTerritories.size) parts.push(`${state.selectedTerritories.size} Gebiet${state.selectedTerritories.size === 1 ? "" : "e"}`);
-    if (state.selectedImages.size) parts.push(`${state.selectedImages.size} Grafik${state.selectedImages.size === 1 ? "" : "en"}`);
-    if (state.selectedNode != null) parts.push(`Knoten ${state.selectedNode + 1}`);
-    $("[data-selection-info]", state.shell).textContent = parts.join(" · ") || (state.drawingPoints.length ? `${state.drawingPoints.length} Ankerpunkte – Klick auf den ersten Punkt schließt den Pfad` : "Keine Auswahl");
+    if (state.selectedTerritories.size) parts.push(`${state.selectedTerritories.size} territor${state.selectedTerritories.size === 1 ? "y" : "ies"}`);
+    if (state.selectedImages.size) parts.push(`${state.selectedImages.size} graphic${state.selectedImages.size === 1 ? "" : "s"}`);
+    if (state.selectedNode != null) parts.push(`Node ${state.selectedNode + 1}`);
+    $("[data-selection-info]", state.shell).textContent = parts.join(" · ") || (state.drawingPoints.length ? `${state.drawingPoints.length} anchor points – click the first point to close the path` : "No selection");
   }
 
   function updateZoomStatus() {
@@ -1279,7 +1279,7 @@
       case "add-faction": {
         if (!isAdmin()) return;
         pushHistory();
-        const next = makeDefaultFaction(`Neue Fraktion ${state.data.factions.length + 1}`);
+        const next = makeDefaultFaction(`New Faction ${state.data.factions.length + 1}`);
         state.data.factions.push(next);
         state.activeFactionId = next.id;
         registerFactions(); markDirty(); renderSidebar();
@@ -1287,8 +1287,8 @@
       }
       case "delete-faction": {
         const current = faction(state.activeFactionId);
-        if (!current || state.data.factions.length <= 1) { showToast("Mindestens eine Fraktion muss bestehen bleiben."); return; }
-        if (!window.confirm(`Fraktion „${current.name}“ und ihre Gebiete löschen?`)) return;
+        if (!current || state.data.factions.length <= 1) { showToast("At least one faction must remain."); return; }
+        if (!window.confirm(`Delete faction “${current.name}” and its territories?`)) return;
         pushHistory();
         state.data.factions = state.data.factions.filter((entry) => entry.id !== current.id);
         state.data.territories = state.data.territories.filter((entry) => entry.factionId !== current.id);
@@ -1314,7 +1314,7 @@
         state.selectedTerritories.clear(); state.selectedImages.clear(); state.selectedNode = null;
         state.drawingPoints = [];
         setTool("pen");
-        showToast(`Gebiet für ${faction(state.activeFactionId)?.name || "die gewählte Fraktion"} zeichnen. Mindestens drei Ankerpunkte setzen und den ersten Punkt anklicken.`);
+        showToast(`Draw a territory for ${faction(state.activeFactionId)?.name || "the selected faction"}. Add at least three anchor points, then click the first point.`);
         renderSidebar();
         break;
       case "delete-selection": deleteSelection(); break;
@@ -1331,7 +1331,7 @@
     if (!entry || entry.locked || !isAdmin()) return;
     pushHistory();
     entry[key] = key === "visible" || key === "locked" ? Boolean(value) : value;
-    if (key === "name" && !entry.name.trim()) entry.name = "Unbenannte Fraktion";
+    if (key === "name" && !entry.name.trim()) entry.name = "Unnamed Faction";
     registerFactions();
     markDirty();
     renderSidebar();
@@ -1394,7 +1394,7 @@
       pushHistory(); entry.locked = !entry.locked; markDirty(); renderSidebar(); return;
     }
     if (action === "rename") {
-      const name = window.prompt("Neuer Ebenenname", entry.name);
+      const name = window.prompt("New layer name", entry.name);
       if (name == null || !name.trim()) return;
       pushHistory(); entry.name = name.trim().slice(0, 120); markDirty(); renderSidebar(); return;
     }
@@ -1415,7 +1415,7 @@
     state.data.layers.push(entry);
     state.activeGraphicsLayerId = entry.id;
     markDirty(); renderSidebar();
-    showToast(`${entry.name} wurde hinzugefügt.`);
+    showToast(`${entry.name} was added.`);
   }
 
   function handleCanvasPoint(event) {
@@ -1456,7 +1456,7 @@
       return distance < MIN_ANCHOR_SPACING_PX;
     });
     if (overlappingPoint) {
-      showToast(`Ankerpunkte brauchen mindestens ${MIN_ANCHOR_SPACING_PX} Pixel Abstand.`, true);
+      showToast(`Anchor points need at least ${MIN_ANCHOR_SPACING_PX} pixels of separation.`, true);
       updateSelectionStatus();
       return;
     }
@@ -1504,14 +1504,14 @@
   }
 
   function completeDrawing() {
-    if (state.drawingPoints.length < 3) { showToast("Ein geschlossenes Gebiet braucht mindestens drei Ankerpunkte.", true); return; }
+    if (state.drawingPoints.length < 3) { showToast("A closed territory needs at least three anchor points.", true); return; }
     const meta = faction(state.activeFactionId);
     if (!meta || !isAdmin()) return;
     pushHistory();
     const count = state.data.territories.filter((entry) => entry.factionId === meta.id).length + 1;
     const territory = {
       id: makeId("territory"),
-      name: `${meta.name} – Gebiet ${count}`,
+      name: `${meta.name} – Territory ${count}`,
       factionId: meta.id,
       points: clone(state.drawingPoints),
       closed: true,
@@ -1857,7 +1857,7 @@
     const territory = selectedTerritory();
     const index = state.selectedNode;
     if (!territory || index == null) return false;
-    if (territory.points.length <= 3) { showToast("Ein geschlossenes Gebiet braucht mindestens drei Ankerpunkte.", true); return true; }
+    if (territory.points.length <= 3) { showToast("A closed territory needs at least three anchor points.", true); return true; }
     if (selectedObjectLocked()) return true;
     pushHistory();
     territory.assignmentEnabled = true;
@@ -1872,7 +1872,7 @@
     if ((!state.selectedTerritories.size && !state.selectedImages.size) || !isAdmin()) return;
     if ([...state.selectedTerritories].every((id) => state.data.territories.find((entry) => entry.id === id)?.locked || layer("territories")?.locked) &&
         [...state.selectedImages].every((id) => state.data.images.find((entry) => entry.id === id)?.locked || layer("banners")?.locked)) {
-      showToast("Die Auswahl ist gesperrt.", true); return;
+      showToast("The selection is locked.", true); return;
     }
     pushHistory();
     state.data.territories = state.data.territories.filter((entry) => !state.selectedTerritories.has(entry.id) || entry.locked || layer("territories")?.locked);
@@ -1905,7 +1905,7 @@
       territories: [...state.selectedTerritories].map((id) => state.data.territories.find((entry) => entry.id === id)).filter(Boolean).map(clone),
       images: [...state.selectedImages].map((id) => state.data.images.find((entry) => entry.id === id)).filter(Boolean).map(clone),
     };
-    showToast("Auswahl kopiert. Strg+V fügt eine verschobene Kopie ein.");
+    showToast("Selection copied. Ctrl+V inserts an offset copy.");
   }
 
   function pasteSelection() {
@@ -1964,7 +1964,7 @@
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result || ""));
-      reader.onerror = () => reject(reader.error || new Error("Datei konnte nicht gelesen werden."));
+      reader.onerror = () => reject(reader.error || new Error("The file could not be read."));
       reader.readAsDataURL(file);
     });
   }
@@ -1975,7 +1975,7 @@
     const image = await new Promise((resolve, reject) => {
       const element = new Image();
       element.onload = () => resolve(element);
-      element.onerror = () => reject(new Error("Bilddatei ist beschädigt oder nicht lesbar."));
+      element.onerror = () => reject(new Error("The image file is damaged or cannot be read."));
       element.src = sourceUrl;
     });
     const attempts = [[1400, 0.78], [1100, 0.72], [900, 0.66]];
@@ -1988,12 +1988,12 @@
       canvas.width = width;
       canvas.height = height;
       const context = canvas.getContext("2d", { alpha: true });
-      if (!context) throw new Error("Die Bildaufbereitung wird von diesem Browser nicht unterstützt.");
+      if (!context) throw new Error("This browser does not support image preparation.");
       context.drawImage(image, 0, 0, width, height);
       const candidate = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", quality));
       if (candidate && candidate.size <= 900_000) { blob = candidate; break; }
     }
-    if (!blob) throw new Error("Das Logo konnte nicht ausreichend komprimiert werden. Bitte ein PNG, WebP oder JPEG mit weniger Details verwenden.");
+    if (!blob) throw new Error("The logo could not be compressed enough. Please use a PNG, WebP, or JPEG with fewer details.");
     // Some mobile browsers fall back to PNG even when WebP was requested.
     // Preserve the real MIME type so server-side validation stays correct.
     const mime = blob.type === "image/png" ? "image/png" : "image/webp";
@@ -2006,9 +2006,9 @@
     if (!file) return;
     const input = $("[data-image-file]", state.shell);
     input.value = "";
-    if (!isAdmin()) { showToast("Bilder können nur mit Admin-Zugang importiert werden.", true); return; }
+    if (!isAdmin()) { showToast("Images can only be imported by administrators.", true); return; }
     const supported = ["image/png", "image/webp", "image/jpeg"];
-    if (!supported.includes(file.type)) { showToast("Bitte ein PNG-, WebP- oder JPEG-Bild wählen.", true); return; }
+    if (!supported.includes(file.type)) { showToast("Please select a PNG, WebP, or JPEG image.", true); return; }
     try {
       const preparedFile = await prepareBannerFile(file);
       const dataUrl = await readFileAsDataUrl(preparedFile);
@@ -2042,7 +2042,7 @@
       if (meta && state.pendingFactionBanner && url.startsWith("https://")) meta.bannerUrl = url;
       const image = {
         id: makeId("banner"),
-        name: preparedFile.name.replace(/\.[^.]+$/, "") || "Fraktionsbanner",
+        name: preparedFile.name.replace(/\.[^.]+$/, "") || "Faction banner",
         filename: preparedFile.name,
         factionId: assignedFaction || "",
         layerId: state.activeGraphicsLayerId || "banners",
@@ -2069,7 +2069,7 @@
     } catch (error) {
       state.pendingFactionBanner = "";
       console.error("[faction-banner] import failed", error);
-      showToast(`Bild konnte nicht importiert werden: ${error?.message || error}`, true);
+      showToast(`Image could not be imported: ${error?.message || error}`, true);
     }
   }
 
@@ -2077,7 +2077,7 @@
     return new Promise((resolve, reject) => {
       const image = new Image();
       image.onload = () => resolve({ width: image.naturalWidth || 1, height: image.naturalHeight || 1 });
-      image.onerror = () => reject(new Error("Bilddatei ist beschädigt oder nicht lesbar."));
+      image.onerror = () => reject(new Error("The image file is damaged or cannot be read."));
       image.src = url;
     });
   }
