@@ -47,11 +47,17 @@ module.exports = async function handler(req, res) {
   const safeName = filename.replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 100) || `banner.${MIME_EXT.get(mime)}`;
   try {
     const blob = await put(`factions/${safeName}`, buffer, {
-      access: "public",
+      // This Vercel Blob store is intentionally private. The public map reads
+      // the asset through the dedicated banner endpoint below.
+      access: "private",
       contentType: mime,
       addRandomSuffix: true,
     });
-    res.status(200).json({ url: blob.url, contentType: mime, size: buffer.length });
+    res.status(200).json({
+      url: `/api/factions/banner?source=${encodeURIComponent(blob.pathname)}`,
+      contentType: mime,
+      size: buffer.length,
+    });
   } catch (error) {
     const detail = String(error?.message || error).slice(0, 240);
     console.error("[upload-banner] blob upload failed:", detail);

@@ -99,7 +99,7 @@ function normalizeData(raw) {
       throw new Error(`Ungültige Position oder Größe für Grafik ${index + 1}.`);
     }
     const url = cleanText(entry?.url, "", 4_000_000);
-    if (!url || !(url.startsWith("https://") || url.startsWith("/assets/") || /^data:image\/(?:png|webp|jpeg);base64,/.test(url))) {
+    if (!url || !(url.startsWith("https://") || url.startsWith("/assets/") || url.startsWith("/api/factions/banner?") || /^data:image\/(?:png|webp|jpeg);base64,/.test(url))) {
       throw new Error(`Ungültige Bildquelle für Grafik ${index + 1}.`);
     }
     return {
